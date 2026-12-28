@@ -282,11 +282,17 @@ export interface World {
  */
 export function buildWorld(W: number, Hh: number, merch: string): World {
   const s = Hh / 900, R = Math.max(800, W / s / 2 + 140), cw = R + 40, FW = Math.max(1500, R + 520);
-  const r = seed(7);
+  const r = seed(7), Wu = W / s;
   let h = '';
+  /** data-out: when the piece leaves the screen for good, if it does before the walk ends. */
+  const out = (b: Box) => {
+    const t = lastSeen(b, Wu);
+    return t < WALK - 0.1 ? ` data-out="${Math.max(0, t + 0.06).toFixed(2)}"` : '';
+  };
   /** A standing piece: centred on x, its foot at y. */
   const bb = (c: string, x: number, y: number, z: number, w: number, hh: number, inner = '', st = '') => {
-    return `<div class="${c}" style="width:${f1(w)}px;height:${f1(hh)}px;transform:translate3d(${f1(x - w / 2)}px,${f1(y - hh)}px,${f1(z)}px);${st}">${inner}</div>`;
+    const o = out({ x0: x - w / 2, x1: x + w / 2, y0: y - hh, y1: y, zn: z, zf: z });
+    return `<div class="${c}"${o} style="width:${f1(w)}px;height:${f1(hh)}px;transform:translate3d(${f1(x - w / 2)}px,${f1(y - hh)}px,${f1(z)}px);${st}">${inner}</div>`;
   };
   /** A lying piece (floor, ceiling): from x0 to x1, from z near to z far, at height y, cut into
    *  pieces. `fit` keeps its background whole across the pieces: "size" stretches every layer over
@@ -297,7 +303,7 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     for (let k = 0; k < n; k++) {
       const a = zn - k * L, b = a - L, off = b - zf;
       const bg = fit === 'size' ? `background-size:100% ${f1(T)}px;background-position:0 ${f1(-off)}px` : `background-position:0 ${f1(-off)}px`;
-      o += `<div class="${c}" style="width:${f1(x1 - x0)}px;height:${f1(L + 1)}px;transform-origin:50% 100%;transform:translate3d(${f1(x0)}px,${f1(y - L - 1)}px,${f1(a)}px) rotateX(90deg);${bg}"></div>`;
+      o += `<div class="${c}"${out({ x0, x1, y0: y, y1: y, zn: a, zf: b })} style="width:${f1(x1 - x0)}px;height:${f1(L + 1)}px;transform-origin:50% 100%;transform:translate3d(${f1(x0)}px,${f1(y - L - 1)}px,${f1(a)}px) rotateX(90deg);${bg}"></div>`;
     }
     return o;
   };
@@ -307,7 +313,7 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     let o = '';
     for (let k = 0; k < n; k++) {
       const a = zn - k * L;
-      o += `<div class="${c}" style="width:${f1(L + (n > 1 ? 1 : 0))}px;height:${hh}px;transform:translate3d(${f1(x)}px,${top}px,${f1(a)}px) rotateY(90deg);background-position:${f1(-(zn - a))}px 0">${inner}</div>`;
+      o += `<div class="${c}"${out({ x0: x, x1: x, y0: top, y1: top + hh, zn: a, zf: a - L })} style="width:${f1(L + (n > 1 ? 1 : 0))}px;height:${hh}px;transform:translate3d(${f1(x)}px,${top}px,${f1(a)}px) rotateY(90deg);background-position:${f1(-(zn - a))}px 0">${inner}</div>`;
     }
     return o;
   };
@@ -454,3 +460,45 @@ export function camAt(t: number) {
 
 /** The rise onto the stage: from 6.3 s, 2.3 s long. */
 export const LIFT: [number, number, [number, number, number, number]] = [6.3, 2.3, [0.4, 0, 0.3, 1]];
+const liftEase = bezier(...LIFT[2]);
+/** How far the world has dropped (the eye has risen) at t seconds. */
+export const liftAt = (t: number) => -BY * liftEase((t - LIFT[0]) / LIFT[1]);
+
+/** The step of a walk: the eye rises 5 a step, 560 ms a step, on the carpet and down the aisle. */
+const STEPS: [number, number][] = [[0.25, 5], [4.7, 5]];
+function bobAt(t: number) {
+  for (const [from, n] of STEPS) {
+    const f = (t - from) / 0.56;
+    if (f > 0 && f < n) return -2.5 * (1 - Math.cos(2 * Math.PI * f));
+  }
+  return 0;
+}
+
+/** The camera's keyframes for play.ts: the walk and its steps in one movement, sampled 30 times a
+ *  second. One animation, on the world itself: an animated element above the world (a separate
+ *  bob) makes Safari draw every piece of the scene whole, far past what an iPhone allows. */
+export function walkFrames(): Keyframe[] {
+  const n = Math.round(WALK * 30), out: Keyframe[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * WALK;
+    out.push({ offset: i / n, transform: `translate3d(0,${bobAt(t).toFixed(2)}px,${camAt(t).toFixed(1)}px)` });
+  }
+  return out;
+}
+
+/** A piece of the world as a box: x and y ranges, and its near and far z. */
+interface Box { x0: number; x1: number; y0: number; y1: number; zn: number; zf: number }
+
+/** The last moment of the walk at which a box is on a screen `Wu` wide (in world units), or -1.
+ *  The pieces carry it (data-out) and play.ts stops drawing each one then: what has gone by does
+ *  not hold memory, which is what lets an iPhone keep the whole walk. Generous by a margin. */
+function lastSeen(b: Box, Wu: number) {
+  const hw = Wu / 2 + 80, hh = 450 + 80, near = 10;
+  // at some depth up to df, does the range [lo, hi] reach the screen's [-half, half]?
+  const reach = (lo: number, hi: number, half: number, df: number) => (lo <= 0 && hi >= 0) || df >= ((lo > 0 ? lo : -hi) * P) / half;
+  for (let i = Math.round(WALK * 50); i >= 0; i--) {
+    const t = i / 50, c = camAt(t), ly = liftAt(t), df = P - (b.zf + c);
+    if (df > near && reach(b.x0, b.x1, hw, df) && reach(b.y0 + ly, b.y1 + ly, hh, df)) return t;
+  }
+  return -1;
+}

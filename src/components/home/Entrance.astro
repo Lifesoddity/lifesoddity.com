@@ -41,6 +41,10 @@ const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q7
       d.classList.add('intro', 'locked');
       d.style.setProperty('--s', String(s));
       d.style.setProperty('--W', String(innerWidth / s));
+      // the scene is drawn at k of its size (see play.ts): the same formula as there
+      const k = Math.min(1, Math.max(0.5, 1.5 / (devicePixelRatio || 1)));
+      d.style.setProperty('--k', String(k));
+      d.style.setProperty('--ik', String(1 / k));
     }
   })();
 </script>
@@ -69,7 +73,7 @@ const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q7
       <div class="haze"></div>
       <svg class="city" viewBox="0 0 1000 130" preserveAspectRatio="none" set:html={city()} />
     </div>
-    <div class="stage"><div class="bob"><div class="lift"><div class="world"></div></div></div></div>
+    <div class="stage"><div class="lift"><div class="world"></div></div></div>
     <div class="vig"></div>
     <div class="grain"></div>
     <div class="sf"></div>

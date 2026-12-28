@@ -63,12 +63,20 @@ newer Node than the owner's machine has.
   shows over the roof from the street.
 - Performance (the owner notices lag): every motion is a transform or an opacity. What cannot be
   seen is not drawn: the theater (`.inside`) only from the moment the doors open, the street
-  (`.street`) and the sky only until the camera is through the doors. Flashes are fired as the
-  walk reaches them, never all set up at once (each pending animation makes the browser prepare a
-  layer). Long floors, walls and ceilings are cut into short pieces so none passes through the
-  camera while on screen, and there is no single huge plane (a giant ground once made whole
-  layers vanish on the GPU). The world is emptied when the
-  entrance ends.
+  (`.street`) and the sky only until the camera is through the doors, and each piece of the world
+  from the moment it has gone by for good (`data-out`, worked out from the camera's path in
+  `scene.ts`). Flashes are fired as the walk reaches them, never all set up at once. Long floors,
+  walls and ceilings are cut into short pieces so none passes through the camera while on screen,
+  and there is no single huge plane. The world is emptied when the entrance ends.
+- Memory on iPhones (the first v2 preview crashed Safari on a phone, "A problem repeatedly
+  occurred"): Safari draws every piece at its own size times the screen's density, whatever size
+  it shows at, and while anything above the world is animated it draws every piece whole. So:
+  the camera's steps are part of the camera's one animation on `.world` (`walkFrames`), never a
+  separate animated element above it; and the frame is built at `--k` of its size (CSS zoom) and
+  shown 1/k times larger, about 1.5 device pixels per pixel on any screen, with the display at
+  the end back at full size so the hand-over stays sharp. That took the walk from over a gigabyte
+  of graphics memory to about 200 MB on an iPhone. Measure a change in the iPhone simulator
+  (Xcode): the `footprint` tool on Safari's `com.apple.WebKit.GPU` process, IOSurface line.
 
 ## Design rules (the short version; DESIGN.md has the rest)
 

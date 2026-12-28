@@ -9,7 +9,7 @@
 // until they open, the street and the sky stop being drawn once the camera is past the doors, and
 // the photographers' flashes are fired as the walk reaches them, never all set up at once.
 
-import { BH, BY, BZ, CAMERA, DZ, LIFT, P, WALK, buildWorld, camAt, seed } from './scene';
+import { BH, BY, BZ, DZ, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
 
 const KEY = 'lo-entered';
 
@@ -20,7 +20,7 @@ export function initEntrance() {
   const intro: HTMLElement = found;
 
   const q = <T extends Element = HTMLElement>(s: string) => intro.querySelector<T>(s)!;
-  const world = q('.world'), bob = q('.bob'), lift = q('.lift'), sky = q('.sky'), sf = q('.sf');
+  const world = q('.world'), lift = q('.lift'), sky = q('.sky'), sf = q('.sf');
   const enter = q<HTMLButtonElement>('#lo-enter'), skip = q<HTMLButtonElement>('#lo-skip');
   const merch = intro.dataset.merch ?? '';
   let paps: { x: number; z: number }[] = [], flashes: HTMLElement[] = [], lits: Element[] = [];
@@ -34,10 +34,23 @@ export function initEntrance() {
 
   const size = () => ({ W: intro.clientWidth || innerWidth, Hh: intro.clientHeight || innerHeight });
 
+  // Safari draws every piece of the scene at its own size, whatever size it shows at, and an
+  // iPhone draws at three times that: the whole walk at full size held over a gigabyte, and Safari
+  // gave up. So the frame is built at k of its size (CSS zoom, --k) and shown 1/k times larger:
+  // the same picture, drawn at about 1.5 device pixels per pixel on any screen, a quarter of the
+  // memory on a phone. The display at the end is drawn at full size (placePanel), so the hand-over
+  // to the page stays sharp. Text is the exception: Safari does not zoom font sizes (Chrome does),
+  // so the two signs in the scene are set back to full size (--ik) and scaled down by transform,
+  // the same in every browser. The early script in Entrance.astro sets --k the same way.
+  let k = 1;
+
   function fit() {
     const { W, Hh } = size(), s = Hh / 900, w = W / s, r = seed(9);
+    k = Math.min(1, Math.max(0.5, 1.5 / (devicePixelRatio || 1)));
     root.style.setProperty('--s', String(s));
     root.style.setProperty('--W', String(w));
+    root.style.setProperty('--k', String(k));
+    root.style.setProperty('--ik', String(1 / k));
     let b = '';
     for (let i = 0; i < Math.round(w / 8); i++) b += `${(r() * w).toFixed(0)}px ${(r() * 210).toFixed(0)}px 0 ${r() < 0.12 ? 1 : 0}px rgba(255,255,255,${(0.3 + r() * 0.6).toFixed(2)}),`;
     q('.stars').style.boxShadow = b.slice(0, -1);
@@ -69,10 +82,15 @@ export function initEntrance() {
   // when the camera stops, the display is exactly one screen of the page
   function placePanel() {
     const { W, Hh } = size();
+    // the display: back to full size inside the zoomed frame (zoom 1/k), so it is drawn as sharp
+    // as the page, and placed in the frame's zoomed units. Its dim and its warm edge over it are
+    // only gradients: they stay zoomed, placed in world units.
     world.querySelectorAll<HTMLElement>('.panel, .pfx').forEach((p, i) => {
+      const z = p.classList.contains('panel') ? k : 1;
+      p.style.setProperty('zoom', z === 1 ? '' : String(1 / k));
       p.style.width = `${W}px`;
       p.style.height = `${Hh}px`;
-      p.style.transform = `translate3d(${-W / 2}px,${BY - Hh / 2}px,${BZ + i * 0.5}px) scale(${BH / Hh})`;
+      p.style.transform = `translate3d(${-W / 2}px,${z * BY - Hh / 2}px,${z * (BZ + i * 0.5)}px) scale(${(z * BH) / Hh})`;
     });
   }
 
@@ -104,9 +122,8 @@ export function initEntrance() {
     intro.classList.add('on');
     skip.focus({ preventScroll: true });
     const o = (duration: number, delay = 0, easing = 'linear'): KeyframeAnimationOptions => ({ duration, delay, easing, fill: 'both' });
-    const cam = (c: number) => `translate3d(0,0,${c}px)`;
     // the walk: up the carpet, a pause while the doors open, then down the aisle to the stand
-    const walk = world.animate(CAMERA.map(([t, c, e]) => ({ transform: cam(c), offset: t / WALK, easing: `cubic-bezier(${e.join(',')})` })), o(WALK * 1000));
+    const walk = world.animate(walkFrames(), o(WALK * 1000));
     // up the steps and onto the stage, level with the display
     lift.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-BY}px)` }], o(LIFT[1] * 1000, LIFT[0] * 1000, `cubic-bezier(${LIFT[2].join(',')})`));
     const [L, R] = world.querySelectorAll<HTMLElement>('.leaf');
@@ -116,6 +133,8 @@ export function initEntrance() {
     // the building covers it; the street until the camera is through the doors
     const when = (v: number) => { let t = 0; while (t < WALK && camAt(t) < v) t += 0.01; return t * 1000; };
     const show = (el: HTMLElement, at: number, on: boolean) => el.animate([{ visibility: on ? 'hidden' : 'visible' }, { visibility: on ? 'visible' : 'hidden' }], o(1, at));
+    // and each piece stops being drawn once it has gone by for good
+    world.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => show(el, Number(el.dataset.out) * 1000, false));
     q('.inside').style.visibility = '';
     show(q('.inside'), 3350, true);
     show(sky, when(4300), false);
@@ -131,9 +150,6 @@ export function initEntrance() {
     q('.grain').animate([{ opacity: 0.07 }, { opacity: 0 }], o(700, 7900));
     skip.animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
     sky.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], o(5000, 0, 'ease-in'));
-    const pace = [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0)' }];
-    bob.animate(pace, { duration: 560, delay: 250, iterations: 5.5, easing: 'ease-in-out' });
-    bob.animate(pace, { duration: 560, delay: 4700, iterations: 5, easing: 'ease-in-out' });
     // the press: each photographer fires two to four times while they are in range
     const r = seed(11), shots: { t: number; i: number; a: number }[] = [];
     paps.forEach((p, i) => {

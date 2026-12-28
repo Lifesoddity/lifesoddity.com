@@ -8,7 +8,7 @@
 #intro{position:fixed;inset:0;z-index:10;display:none;background:#04060f;overflow:hidden;font:400 15px/1.5 var(--mono);color:#fff}
 html.intro #intro{display:block}
 
-#intro .frame{position:absolute;left:0;top:0;height:900px;width:calc(var(--W,1440) * 1px);transform:scale(var(--s,1));transform-origin:0 0;overflow:hidden}
+#intro .frame{position:absolute;left:0;top:0;height:900px;width:calc(var(--W,1440) * 1px);zoom:var(--k,1);transform:scale(calc(var(--s,1) / var(--k,1)));transform-origin:0 0;overflow:hidden}
 #intro .sky{position:absolute;inset:0;transform-origin:50% 60%;will-change:transform;background:radial-gradient(34% 7% at 50% 51%,rgba(255,190,120,.26),transparent 70%),linear-gradient(#01030c 0,#030c30 50px,#08205c 105px,#134a8b 148px,#2a82a4 178px,#73b4a6 204px,#dcbd74 226px,#f29c58 250px,#c3604a 300px,#2a1a2a 449px,#090b16 450px,#080a14 560px,#0d1122 900px)}
 #intro .stars{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%}
 #intro .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(200,220,255,.8)}
@@ -25,12 +25,12 @@ html.intro #intro{display:block}
 #intro .glow{position:absolute;left:0;right:0;bottom:430px;height:300px;background:radial-gradient(70% 100% at 50% 100%,rgba(255,170,110,.35),rgba(255,120,140,.1) 45%,transparent 75%)}
 #intro .hills{position:absolute;bottom:450px;left:50%;width:max(100%,1000px);height:310px;transform:translateX(-50%)}
 #intro .signglow{position:absolute;top:196px;left:50%;width:min(920px,130%);height:150px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 55%,rgba(255,222,165,.2),transparent 72%)}
-#intro .sign{position:absolute;top:232px;left:50%;transform:translateX(-50%);white-space:nowrap;font:400 clamp(30px,calc(var(--W,1440) * .075px),52px)/1 var(--display);letter-spacing:.16em;color:#fffaf0;text-shadow:0 0 3px #fff,0 0 12px rgba(255,222,165,.95),0 0 34px rgba(255,190,110,.6),0 0 80px rgba(255,170,90,.32)}
+#intro .sign{position:absolute;top:calc(232px * var(--k,1));left:50%;zoom:var(--ik,1);transform:translateX(-50%) scale(var(--k,1));transform-origin:50% 0;white-space:nowrap;font:400 clamp(30px,calc(var(--W,1440) * .075px),52px)/1 var(--display);letter-spacing:.16em;color:#fffaf0;text-shadow:0 0 3px #fff,0 0 12px rgba(255,222,165,.95),0 0 34px rgba(255,190,110,.6),0 0 80px rgba(255,170,90,.32)}
 #intro .sign span{display:inline-block}
 #intro .city{position:absolute;bottom:450px;left:0;width:100%;height:130px}
 #intro .haze{position:absolute;left:0;right:0;bottom:440px;height:150px;background:linear-gradient(to top,rgba(255,170,120,.3),rgba(255,150,130,.08) 60%,transparent)}
 #intro .stage{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%;overflow:hidden}
-#intro .bob,#intro .lift,#intro .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#intro .lift,#intro .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 #intro .world{will-change:transform}
 #intro .grp{position:absolute;left:0;top:0;transform-style:preserve-3d}
 #intro .grp>*{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -90,7 +90,7 @@ html.intro #intro{display:block}
 #intro .dim{background:#05060c;opacity:.62}
 #intro .msign{display:grid;place-items:center;background:#0b1030;border:4px solid #c99a3c;border-radius:4px}
 #intro .msign::before{content:'';position:absolute;inset:5px;border:5px dotted #fff0c4;border-radius:3px}
-#intro .msign span{text-transform:uppercase;font:400 34px/1 var(--display);letter-spacing:.22em;margin-right:-.22em;color:#fff4cf;text-shadow:0 0 8px rgba(255,214,140,.8)}
+#intro .msign span{zoom:var(--ik,1);transform:scale(var(--k,1));text-transform:uppercase;font:400 34px/1 var(--display);letter-spacing:.22em;margin-right:-.22em;color:#fff4cf;text-shadow:0 0 8px rgba(255,214,140,.8)}
 #intro .counter{background:linear-gradient(#f0cf7a 0 6px,#7a5418 6px 8px,#17171c 8px,#0b0b0f)}
 #intro .counter .lg{position:absolute;left:50%;top:46px;width:170px;height:64px;margin-left:-85px}
 #intro .ctop{background:linear-gradient(#1c1c22,#2c2c34)}
