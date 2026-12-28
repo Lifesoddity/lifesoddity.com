@@ -119,3 +119,23 @@ html.intro #intro{display:block}
 #intro.on .start{opacity:0}
 #intro .panel .mast{position:static}
 #intro .panel .bag,#intro .panel .skip{display:none}
+/* the soundtrack (scripts/entrance/tune.ts): a point placed by transform, Spotify's player hung off
+   it so its play button sits on the point, cut down to that button (tune.ts), and our disc drawn
+   over it, letting the tap through to Spotify. On ENTER it is the button's own dark disc; in the
+   masthead, black like the page. It stays when the entrance goes. */
+.tune{position:fixed;left:0;top:0;z-index:20;width:0;height:0}
+.tune-frame{position:absolute;width:320px;height:80px}
+.tune-frame iframe{display:block;width:320px;height:80px;border:0}
+.tune-face{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;pointer-events:none}
+.tune-face svg{width:16px;height:16px;fill:currentColor}
+.tune .i-pause,.tune[data-state="playing"] .i-play{display:none}
+.tune[data-state="playing"] .i-pause{display:block}
+.tune[data-mode="away"]{opacity:0;pointer-events:none}
+.tune-own{position:absolute;left:-17px;top:-17px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.tune-own[hidden]{display:none}
+.tune-own:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tune[data-mode="gate"] .tune-face{background:#1b1305;color:#fbe7a6}
+.tune[data-mode="dock"] .tune-face{background:var(--ink);color:var(--paper)}
+#intro #lo-enter{display:inline-flex;align-items:center;gap:16px;padding-left:40px;padding-right:11px}
+#intro #lo-enter .disc{display:grid;place-items:center;width:34px;height:34px;margin-top:-3px;border-radius:50%;background:#1b1305;color:#fbe7a6}
+#intro #lo-enter .disc svg{width:16px;height:16px;fill:currentColor}

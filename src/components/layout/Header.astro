@@ -1,12 +1,19 @@
 ---
-// The masthead: the logo (home) and the bag. Nothing else, like the wall it sits over.
+// The masthead: the logo (home) and the bag, like the wall it sits over. After the entrance, the
+// soundtrack's name and its play button sit before the bag (scripts/entrance/tune.ts places
+// Spotify's button over the spot); on every other page that slot stays hidden.
 import { Image } from 'astro:assets';
 import { brand } from '../../assets';
-import { header } from '../../content/copy/common';
+import { header, tune } from '../../content/copy/common';
+import { soundtrack } from '../../content/site';
 ---
 
 <header class="mast">
   <a class="mast-logo" href="/"><Image src={brand.logo} alt={header.home} height={60} width={159} densities={[1, 2]} loading="eager" /></a>
+  <div class="tune-slot" data-tune-slot hidden>
+    <a class="tune-name" href={soundtrack.spotify} target="_blank" rel="noopener" aria-label={tune.open(soundtrack.title, soundtrack.artist)}>{soundtrack.title}<span class="tune-by"> · {soundtrack.artist}</span></a>
+    <span class="tune-spot" data-tune-spot></span>
+  </div>
   <button class="bag" type="button" data-bag-button data-open-bag aria-label="Bag, 0 items" aria-haspopup="dialog">
     <span>{header.bag} (<span data-bag-count>0</span>)</span>
     <span class="bag-added" aria-hidden="true">{header.added}</span>

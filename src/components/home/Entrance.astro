@@ -13,7 +13,8 @@
 // own screen (scripts/entrance/play.ts, drawings in scripts/entrance/scene.ts).
 import '../../styles/entrance.css';
 import { brand } from '../../assets';
-import { entrance } from '../../content/copy/common';
+import { entrance, tune } from '../../content/copy/common';
+import { soundtrack } from '../../content/site';
 import { city, hills, sign, sparks, sprite } from '../../scripts/entrance/scene';
 
 const land = hills();
@@ -81,11 +82,22 @@ const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q7
   <div class="ui">
     <div class="start">
       <p>{entrance.call}</p>
-      <button id="lo-enter" type="button">{entrance.enter}</button>
+      <button id="lo-enter" type="button">{entrance.enter}<span class="disc" data-enter-disc aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z"></path></svg></span></button>
     </div>
     <button id="lo-skip" type="button">{entrance.skip}</button>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" set:html={sprite()} />
+</div>
+
+<!-- the soundtrack: Spotify's player, cut down to its play button, our disc over it, and once the
+     song has played our own button over both (tune.ts) -->
+<div class="tune" data-tune data-url={soundtrack.spotify} data-play={tune.play(soundtrack.title)} data-pause={tune.pause(soundtrack.title)} hidden>
+  <div class="tune-frame"><div data-tune-mount></div></div>
+  <span class="tune-face" aria-hidden="true">
+    <svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z"></path></svg>
+    <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"></path></svg>
+  </span>
+  <button class="tune-own" type="button" data-tune-own hidden></button>
 </div>
 
 <script>

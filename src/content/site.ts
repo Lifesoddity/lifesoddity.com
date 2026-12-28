@@ -26,3 +26,12 @@ export const contact = {
   label: 'DM @lifesoddity',
   href: 'https://ig.me/m/lifesoddity',
 };
+
+/** The entrance's soundtrack: it starts with the tap on ENTER (scripts/entrance/tune.ts). The radio
+ *  version, which Spotify does not mark explicit. Change the song here: its Spotify link, title and
+ *  artist. */
+export const soundtrack = {
+  title: 'Paparazzi',
+  artist: 'Xzibit',
+  spotify: 'https://open.spotify.com/track/5DDTrZnfoSRXSAIXorqA3U',
+};

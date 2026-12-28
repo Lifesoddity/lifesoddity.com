@@ -28,6 +28,15 @@ export const entrance = {
   again: 'Watch the entrance',
 };
 
+/** The soundtrack's place in the masthead, once the entrance is over (scripts/entrance/tune.ts). */
+export const tune = {
+  /** The song's name opens it in Spotify, whole (most visitors hear Spotify's 30-second preview). */
+  open: (title: string, artist: string) => `${title} by ${artist}, in Spotify`,
+  /** The masthead's disc, once the song has played: it pauses and plays it again. */
+  play: (title: string) => `Play ${title}`,
+  pause: (title: string) => `Pause ${title}`,
+};
+
 /** The wall of pieces (components/home/Wall.astro). */
 export const wall = {
   title: "Life's Oddity",

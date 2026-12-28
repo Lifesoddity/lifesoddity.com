@@ -41,7 +41,8 @@ newer Node than the owner's machine has.
 | The product page | `src/pages/products/[handle].astro`, with the buy box in `src/components/ui/BuyBox.astro`. |
 | Masthead, footer, bag | `src/components/layout/`. A change there shows on every page: check them all. |
 | Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
-| The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/styles/entrance.css` (its looks). |
+| The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/scripts/entrance/tune.ts` (the soundtrack), `src/styles/entrance.css` (its looks). |
+| The soundtrack | The song is `soundtrack` in `src/content/site.ts` (its Spotify link, title and artist): change it there. |
 | Reading Shopify | `src/lib/shopify.ts`. It uses the Storefront API when `SHOPIFY_STOREFRONT_TOKEN` is set, otherwise the store's public product pages, and falls back to `src/data/products.snapshot.json` if Shopify cannot be reached. |
 | Headers, redirects, build settings | `netlify.toml`. |
 
@@ -56,7 +57,19 @@ newer Node than the owner's machine has.
   the wall, placed so that when the camera stops it covers the screen pixel for pixel. Anything
   that changes the wall's first screen changes the display too, with no extra work. Keep the
   wall's first screen exactly one screen tall.
-- `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames.
+- `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames (without the music).
+- The soundtrack starts with the tap on ENTER (`tune.ts`). An iPhone plays sound from an embedded
+  player only after a tap on that player's own button, so Spotify's small player is loaded while
+  the entrance waits, cut down to its play button and set exactly under the disc at the end of
+  ENTER (its position in the player was measured, `AT` in `tune.ts`); the tap goes through our
+  drawn disc to it. A tap on the rest of ENTER plays through Spotify's API, which computers and
+  Android allow. After the walk the button sits in the masthead; once the song has played, our own
+  button takes over there (after a pause Spotify covers its player with a "Get Spotify" offer).
+  Visitors not logged into Spotify hear its 30-second preview. The player is never moved in the
+  page or hidden outright, only placed by transform and faded. To check it in headless Chrome, do
+  not emulate a screen size (`Emulation.setDeviceMetricsOverride`): clicks then never reach the
+  player, on this site or any other. Use a real window size, and leave a few milliseconds between
+  the press and the release.
 - Its world units, the depth of each part (doors, stage, counter, display) and the timeline are
   described at the top of `scene.ts` and `play.ts`. Moving one part means checking the frames
   around it: the inside stays lower than the front of the building and inside its width, or it

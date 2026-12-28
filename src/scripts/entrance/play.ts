@@ -10,6 +10,7 @@
 // the photographers' flashes are fired as the walk reaches them, never all set up at once.
 
 import { BH, BY, BZ, DZ, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
+import { initTune } from './tune';
 
 const KEY = 'lo-entered';
 
@@ -27,7 +28,7 @@ export function initEntrance() {
   let playing = false, over = false, idleT = 0, rz = 0, raf = 0;
 
   // the page underneath cannot be reached while the entrance is up
-  const page = [...document.body.children].filter((el): el is HTMLElement => el !== intro && el instanceof HTMLElement && el.tagName !== 'SCRIPT');
+  const page = [...document.body.children].filter((el): el is HTMLElement => el !== intro && el instanceof HTMLElement && el.tagName !== 'SCRIPT' && !el.matches('[data-tune]'));
   page.forEach((el) => (el.inert = true));
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
@@ -69,7 +70,8 @@ export function initEntrance() {
     const wall = document.querySelector('[data-wall]')?.cloneNode(true) as HTMLElement | undefined;
     // a copy, not the wall: no ids, and nothing that marks it as the wall or for the price refresh
     wall?.removeAttribute('data-wall');
-    for (const el of [mast, wall]) el?.querySelectorAll('[id], [data-live], [data-live-price]').forEach((n) => ['id', 'data-live', 'data-live-price'].forEach((k) => n.removeAttribute(k)));
+    const marks = ['id', 'data-live', 'data-live-price', 'data-tune-slot', 'data-tune-spot'];
+    for (const el of [mast, wall]) el?.querySelectorAll(marks.map((k) => `[${k}]`).join()).forEach((n) => marks.forEach((k) => n.removeAttribute(k)));
     mast?.querySelector('.bag')?.remove();
     panel.inert = true;
     panel.prepend(...[mast, wall].filter((el): el is HTMLElement => !!el));
@@ -115,9 +117,11 @@ export function initEntrance() {
     idleT = window.setTimeout(idle, 180 + Math.random() * 380);
   }
 
+  let handT = 0;
   function play() {
     if (playing || over) return;
     playing = true;
+    tune?.start();
     clearTimeout(idleT);
     intro.classList.add('on');
     skip.focus({ preventScroll: true });
@@ -177,6 +181,8 @@ export function initEntrance() {
     };
     raf = requestAnimationFrame(step);
     intro.animate([{ opacity: 1 }, { opacity: 0 }], o(600, 8750)).onfinish = done;
+    // the song's place in the masthead arrives with the page, as the entrance fades
+    handT = window.setTimeout(() => tune?.dock(), 8750);
   }
 
   // the page is handed over: it can scroll, be reached and be tabbed through
@@ -189,6 +195,7 @@ export function initEntrance() {
     try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode: it plays again next time */ }
     root.classList.remove('intro', 'locked');
     page.forEach((el) => (el.inert = false));
+    tune?.dock();
     intro.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     world.innerHTML = '';
     if (new URLSearchParams(location.search).has('entrance')) history.replaceState(history.state, '', location.pathname + location.hash);
@@ -201,8 +208,10 @@ export function initEntrance() {
   function leave() {
     if (over) return;
     clearTimeout(idleT);
+    clearTimeout(handT);
     intro.getAnimations().forEach((a) => a.cancel());
     intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = done;
+    tune?.dock();
   }
 
   const onResize = () => {
@@ -215,16 +224,18 @@ export function initEntrance() {
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
 
+  const T = new URLSearchParams(location.search).get('t');
   fit();
   build();
+  // the soundtrack: a tap on Spotify's button on the ENTER disc is a tap on ENTER
+  const tune = T === null ? initTune(play) : null;
   enter.addEventListener('click', play);
   skip.addEventListener('click', leave);
   addEventListener('resize', onResize);
   addEventListener('keydown', onKey);
   enter.focus({ preventScroll: true });
 
-  // for checking frames: /?entrance&t=seconds holds the walk there
-  const T = new URLSearchParams(location.search).get('t');
+  // for checking frames: /?entrance&t=seconds holds the walk there (and leaves the music out)
   if (T !== null && !Number.isNaN(Number(T))) {
     play();
     intro.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = Number(T) * 1000; });
