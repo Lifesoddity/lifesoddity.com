@@ -5,11 +5,15 @@
 // Every motion is a Web Animation on transform or opacity, filled both ways, so any moment can be
 // held for checking: /?entrance&t=4.6 holds the walk at 4.6 seconds.
 //
+// At the doors, before they open, the walk pauses for the guest list (guest.ts), once per visit and
+// never for someone already on it: every running animation is held, and goes on where it stopped.
+//
 // Smoothness: what cannot be seen is not drawn. The theater stays hidden behind the closed doors
 // until they open, the street and the sky stop being drawn once the camera is past the doors, and
 // the photographers' flashes are fired as the walk reaches them, never all set up at once.
 
 import { BH, BY, BZ, DZ, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
+import { initGuest, wanted } from './guest';
 import { initTune } from './tune';
 
 const KEY = 'lo-entered';
@@ -117,7 +121,20 @@ export function initEntrance() {
     idleT = window.setTimeout(idle, 180 + Math.random() * 380);
   }
 
-  let handT = 0;
+  let restep = () => {}, leaving = false;
+  /** The doors: hold the walk for the guest list, then go on in. */
+  function atDoor() {
+    if (!guest || over || leaving) return;
+    const held = intro.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+    held.forEach((a) => a.pause());
+    cancelAnimationFrame(raf);
+    guest.ask().then(() => {
+      if (over || leaving) return;
+      held.forEach((a) => a.play());
+      restep();
+      skip.focus({ preventScroll: true });
+    });
+  }
   function play() {
     if (playing || over) return;
     playing = true;
@@ -179,10 +196,14 @@ export function initEntrance() {
       }
       if (next < shots.length && walk.playState === 'running') raf = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(step);
+    restep = () => { raf = requestAnimationFrame(step); };
+    restep();
     intro.animate([{ opacity: 1 }, { opacity: 0 }], o(600, 8750)).onfinish = done;
-    // the song's place in the masthead arrives with the page, as the entrance fades
-    handT = window.setTimeout(() => tune?.dock(), 8750);
+    // the song's place in the masthead arrives with the page, as the entrance fades (timed by an
+    // animation, not a timer, so it waits with the walk at the doors)
+    intro.animate([], o(1, 8750)).onfinish = () => tune?.dock();
+    // the doors: the camera has all but stopped, and they open at 3.4 s
+    if (guest) intro.animate([], o(1, 3150)).onfinish = atDoor;
   }
 
   // the page is handed over: it can scroll, be reached and be tabbed through
@@ -208,13 +229,16 @@ export function initEntrance() {
   function leave() {
     if (over) return;
     clearTimeout(idleT);
-    clearTimeout(handT);
+    leaving = true;
+    guest?.close();
     intro.getAnimations().forEach((a) => a.cancel());
     intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = done;
     tune?.dock();
   }
 
   const onResize = () => {
+    // a phone's keyboard for the guest list may resize the window: the scene holds still
+    if (guest?.open) return;
     fit();
     placePanel();
     if (!playing) {
@@ -229,6 +253,8 @@ export function initEntrance() {
   build();
   // the soundtrack: a tap on Spotify's button on the ENTER disc is a tap on ENTER
   const tune = T === null ? initTune(play) : null;
+  // the guest list at the doors (not while checking frames)
+  const guest = T === null && wanted() ? initGuest() : null;
   enter.addEventListener('click', play);
   skip.addEventListener('click', leave);
   addEventListener('resize', onResize);

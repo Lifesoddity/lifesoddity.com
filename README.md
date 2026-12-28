@@ -21,9 +21,30 @@ yet: lifesoddity.com still shows the Shopify store.
 | This site's code | this repo | members of the Lifesoddity GitHub org |
 | Hosting | Netlify, deployed from `main` | the Netlify account owner |
 | Domain and DNS | Shopify admin, Settings → Domains | Life's Oddity |
+| Guest-list sign-ups | Shopify admin, Customers (tagged "guest list", subscribed to email) | Life's Oddity |
 
 - New products show up on the site by themselves: add them in Shopify as usual.
 - Anything pushed to `main` goes live on Netlify.
+
+## The guest list (sign-ups into Shopify)
+
+The entrance pauses at the doors and asks for an email, for first word on every drop. Each
+sign-up is added to the store's Shopify customers, subscribed to email marketing and tagged
+"guest list", by a small server function (`netlify/functions/guestlist.mts`). It needs a private
+app made for the store, once:
+
+1. In the Shopify admin: Settings → Apps → Develop apps → Build apps in Dev Dashboard → Create
+   app (for example "lifesoddity.com guest list").
+2. In the app's version, under Access, add the Admin API scopes `write_customers` and
+   `read_customers`, then release it.
+3. In the app's Settings → Access requests → Protected customer data access → Manage: ask for
+   customer data with the email field (Shopify grants it to custom apps at once).
+4. Install the app on the store (the app's Installs section).
+5. From the app's Settings → Credentials, copy the client ID and secret into Netlify (Project
+   configuration → Environment variables) as `SHOPIFY_ADMIN_CLIENT_ID` and
+   `SHOPIFY_ADMIN_CLIENT_SECRET`, then redeploy. The secret goes nowhere else: never in this repo.
+
+Until then, a sign-up says it did not go through, and "Not now" still goes in.
 
 ## Going live (after the design is approved)
 

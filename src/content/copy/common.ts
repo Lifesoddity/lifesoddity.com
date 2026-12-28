@@ -28,6 +28,19 @@ export const entrance = {
   again: 'Watch the entrance',
 };
 
+/** The guest list at the doors (scripts/entrance/guest.ts): the walk pauses there and asks for an
+ *  email. The offer is first word on drops, nothing more, until the owner decides otherwise. */
+export const guest = {
+  title: 'Guest list',
+  line: 'First word on every drop.',
+  email: 'Email',
+  placeholder: 'Your email',
+  join: 'Get on the list',
+  later: 'Not now',
+  done: "You're on the list.",
+  failed: "That didn't go through. Try again, or go on in.",
+};
+
 /** The soundtrack's place in the masthead, once the entrance is over (scripts/entrance/tune.ts). */
 export const tune = {
   /** The song's name opens it in Spotify, whole (most visitors hear Spotify's 30-second preview). */

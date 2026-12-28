@@ -43,6 +43,7 @@ newer Node than the owner's machine has.
 | Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
 | The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/scripts/entrance/tune.ts` (the soundtrack), `src/styles/entrance.css` (its looks). |
 | The soundtrack | The song is `soundtrack` in `src/content/site.ts` (its Spotify link, title and artist): change it there. |
+| The guest list | The card at the doors: `src/scripts/entrance/guest.ts`, its words in `src/content/copy/common.ts` (`guest`). Where the emails go: `netlify/functions/guestlist.mts` (README, The guest list). |
 | Reading Shopify | `src/lib/shopify.ts`. It uses the Storefront API when `SHOPIFY_STOREFRONT_TOKEN` is set, otherwise the store's public product pages, and falls back to `src/data/products.snapshot.json` if Shopify cannot be reached. |
 | Headers, redirects, build settings | `netlify.toml`. |
 
@@ -58,6 +59,15 @@ newer Node than the owner's machine has.
   that changes the wall's first screen changes the display too, with no extra work. Keep the
   wall's first screen exactly one screen tall.
 - `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames (without the music).
+- The guest list: at 3.15 s, as the camera reaches the doors and before they open (3.4 s), the
+  walk is held for a card asking for an email (`guest.ts`). Every running animation is paused and
+  then played on from where it stopped; timings that must wait with it are animations, not timers
+  (the masthead's song, for one). It is asked once per visit ("Not now" is kept for the visit),
+  never again once someone has signed up (localStorage `lo-listed`), and never while checking
+  frames with `?t=`. The email goes to `/api/guestlist`, a Netlify server function that adds it
+  to the Shopify customers, subscribed and tagged "guest list", with a private app's key held in
+  Netlify's environment variables. The offer on the card is first word on drops; change it only
+  when the owner decides one (a discount code is set up in Shopify first).
 - The soundtrack starts with the tap on ENTER (`tune.ts`). An iPhone plays sound from an embedded
   player only after a tap on that player's own button, so Spotify's small player is loaded while
   the entrance waits, cut down to its play button and set exactly under the disc at the end of
