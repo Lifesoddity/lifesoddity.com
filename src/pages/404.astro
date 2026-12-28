@@ -1,8 +1,19 @@
 ---
 import Base from '../components/layout/Base.astro';
-import NotFoundPage from '../components/notfound/NotFoundPage.astro';
+import { notFound } from '../content/copy/common';
 ---
 
-<Base title="Story killed" description="This page was cut." noindex>
-  <NotFoundPage />
+<Base title={notFound.title} description={notFound.line} noindex>
+  <section class="lost">
+    <p class="lost-code">{notFound.code}</p>
+    <h1>{notFound.line}</h1>
+    <a href="/">{notFound.back}</a>
+  </section>
 </Base>
+
+<style>
+  .lost { min-height: calc(100svh - var(--mast) - 90px); display: grid; place-content: center; justify-items: center; gap: 10px; padding: 40px var(--pad); text-align: center; }
+  .lost-code { font-size: clamp(19px, 2.3vw, 31px); letter-spacing: .08em; }
+  h1 { font-size: 14px; font-weight: 400; color: var(--mute); }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+</style>

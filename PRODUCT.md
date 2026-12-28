@@ -21,15 +21,15 @@ deletion only, never on stock or price edits (each production build costs Netlif
 Young streetwear buyers who follow Life's Oddity on Instagram (@lifesoddity) and TikTok
 (@lifes.oddity). They arrive from a post, a story link or the bio link, on a phone, inside the
 app's in-app browser, often at night and often during a drop. Their job: see the piece, believe
-it is worth it, pick a size, and pay before it sells out, or join the list for the next one.
+it is worth it, pick a size, and pay before it sells out.
 
 Second audience: the store owner, who is not technical and edits products only in Shopify. The
 site must keep working when he adds a product, with no code change.
 
 ## Product Purpose
 
-The storefront for Life's Oddity at lifesoddity.com. It sells the current drop, tells the story of
-each collection, and collects sign-ups for the next drop. Success: a visitor from Instagram can go
+The storefront for Life's Oddity at lifesoddity.com. It sells the current pieces behind a
+first-person entrance (an awards-night arrival) and keeps the archive on the same wall. Success: a visitor from Instagram can go
 from the link to Shopify's checkout in under a minute on a phone, and new products show up by
 themselves.
 
@@ -54,11 +54,10 @@ Odd". The line: "Highlighting the oddities of everyday life".
 
 ## Capabilities and Constraints
 
-- Pages: home, shop, product page (one per Shopify product, pre-rendered, at Shopify's own
-  `/products/<handle>` paths so shared links keep working), cart drawer, drop page per act with a
-  waitlist (Netlify Forms: free and unlimited on Netlify's credit plans, 100 a month on legacy
-  plans; which one this team is on is unconfirmed), About ("Life Is Odd"), lookbook from his own
-  posts, 404.
+- Pages (v2): home (the entrance, then the wall of every piece), a product page per Shopify
+  product (pre-rendered, at Shopify's own `/products/<handle>` paths so shared links keep
+  working), the bag drawer, 404. The first design's shop, drop, lookbook and about pages redirect
+  to the home page.
 - Checkout is Shopify's own page; its look follows Shopify's branding settings (logo, colours,
   roughly fonts), which should match the site.
 - Sizes must show in the order XS, S, M, L, XL, 2XL (Shopify returns them out of order).

@@ -6,34 +6,27 @@ export default defineConfig({
   site: 'https://lifesoddity.com',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  // The three faces of the magazine, downloaded at build time and served from this site.
+  // Two faces, downloaded at build time and served from this site: IBM Plex Mono for everything
+  // read on the catalog, the product pages and the bag; Anton for the entrance's lettering (the
+  // hillside sign, ENTER, the MERCH sign over the stand).
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'League Gothic',
-      cssVariable: '--font-gothic',
-      weights: [400],
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-mono',
+      weights: [400, 500],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['Arial Narrow', 'sans-serif'],
+      fallbacks: ['ui-monospace', 'Menlo', 'monospace'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Libre Franklin',
-      cssVariable: '--font-sans',
-      weights: ['400 900'],
-      styles: ['normal', 'italic'],
-      subsets: ['latin'],
-      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Mr Dafoe',
-      cssVariable: '--font-script',
+      name: 'Anton',
+      cssVariable: '--font-display',
       weights: [400],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['cursive'],
+      fallbacks: ['Impact', 'Arial Narrow', 'sans-serif'],
     },
   ],
 });

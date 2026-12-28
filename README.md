@@ -7,8 +7,10 @@ cart to Shopify's checkout.
 
 ## Status
 
-First version in progress on the `build/v1` branch (direction "Spotted": a gossip weekly where
-every drop is the cover story). Not live yet: lifesoddity.com still shows the Shopify store.
+Second design in progress on the `build/v2` branch: the site opens on a first-person walk up a
+red carpet into a theater, to a merch stand whose display becomes the shop, a plain wall of every
+piece. The first design ("Spotted", a gossip weekly) is kept on the `build/v1` branch. Not live
+yet: lifesoddity.com still shows the Shopify store.
 
 ## How it fits together
 
@@ -43,14 +45,3 @@ every drop is the cover story). Not live yet: lifesoddity.com still shows the Sh
    5. Place one real order from the new site, end to end, on a phone.
 4. To undo: point the main domain and www back at Shopify and make lifesoddity.com the primary
    domain again; the Shopify store returns.
-
-## The waitlist
-
-- Sign-ups land in Netlify: the project's Forms page, form `waitlist`. Each one has the email,
-  the drop it was for and the page it came from. Form detection must be on in the project's
-  Forms settings (it is free).
-- To email them: export the list from that page (Download as CSV) into the email tool of your
-  choice, and send it before or with the drop's Instagram post. The site promises sign-ups hear
-  first.
-- When someone replies asking to be taken off, delete their submission in Netlify and remove
-  them from the email tool.

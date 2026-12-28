@@ -1,0 +1,90 @@
+---
+// The way in, on the home page: a first-person arrival at an awards night. Night sky, searchlights,
+// the LIFE'S ODDITY sign on the hill, the press flashing on both sides of a red carpet; through
+// the doors into a theater, up onto the stage, to the merch stand, whose lit display becomes the
+// wall of pieces underneath. One tap starts it; Skip is always there.
+//
+// When it shows: once per visit (sessionStorage "lo-entered"), never when the visitor asks for
+// reduced motion, and always with /?entrance (the footer's "Watch the entrance"). The decision
+// is made in the head before the first paint (the inline script below), so the wall never
+// flashes first. Without script there is no entrance: the wall is the page.
+//
+// The sky is drawn here, when the site is built; the 3D world is built by the browser for its
+// own screen (scripts/entrance/play.ts, drawings in scripts/entrance/scene.ts).
+import '../../styles/entrance.css';
+import { brand } from '../../assets';
+import { entrance } from '../../content/copy/common';
+import { city, hills, sign, sparks, sprite } from '../../scripts/entrance/scene';
+
+const land = hills();
+const clouds = [
+  { left: '-6%', top: 150, w: 720, h: 46, c: '255,190,200' },
+  { left: '48%', top: 128, w: 820, h: 38, c: '255,205,170' },
+  { left: '18%', top: 96, w: 560, h: 30, c: '190,200,255' },
+];
+const beams = [
+  [20, -30, 10, '215,228,255'], [33, 15, 12, '255,222,248'], [45, -13, 9, '225,235,255'],
+  [56, 21, 11, '255,240,215'], [68, -18, 13, '240,225,255'], [81, 28, 10.5, '215,228,255'],
+];
+const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q770 28 833 34Q930 42 1000 48';
+---
+
+<script is:inline>
+  // before the first paint: show the entrance or not, and size its frame to this screen
+  (() => {
+    const d = document.documentElement, q = new URLSearchParams(location.search);
+    let seen = false;
+    try { seen = sessionStorage.getItem('lo-entered') === '1'; } catch {}
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (q.has('entrance') || (!seen && !calm)) {
+      const s = innerHeight / 900;
+      d.classList.add('intro', 'locked');
+      d.style.setProperty('--s', String(s));
+      d.style.setProperty('--W', String(innerWidth / s));
+    }
+  })();
+</script>
+
+<div id="intro" role="region" aria-label={entrance.label} data-merch={entrance.merch} style={`--logo:url(${brand.logo.src})`}>
+  <div class="frame" aria-hidden="true">
+    <div class="sky">
+      <div class="stars"></div>
+      <div class="sparks" set:html={sparks()} />
+      <div class="moon"></div>
+      {clouds.map((c) => <i class="cloud" style={`left:${c.left};top:${c.top}px;width:${c.w}px;height:${c.h}px;--c:${c.c}`}></i>)}
+      <div class="beams">
+        {beams.map(([x, a, d, c]) => <i style={`--x:${x}%;--a:${a}deg;--d:${d}s;--c:${c}`}></i>)}
+      </div>
+      <div class="glow"></div>
+      <svg class="hills" viewBox="0 0 1000 310" preserveAspectRatio="none">
+        <defs><linearGradient id="lo-hn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1130" /><stop offset=".5" stop-color="#070b1f" /><stop offset="1" stop-color="#05070f" /></linearGradient></defs>
+        <path fill="#1b2b5c" d="M0 310L0 118C120 92 200 108 300 78S480 58 560 72 760 48 860 68 960 58 1000 66L1000 310Z" />
+        <path fill="url(#lo-hn)" d={`${RIDGE.replace('M0 150', 'M0 310L0 150')}L1000 310Z`} />
+        <g class="terrain" fill="none" stroke="rgba(140,160,220,.09)" stroke-width="1.2" vector-effect="non-scaling-stroke" set:html={land.terrain} />
+        <path fill="none" stroke="rgba(255,214,160,.45)" stroke-width="1.5" vector-effect="non-scaling-stroke" d={RIDGE} />
+        <g class="homes" set:html={land.homes} />
+      </svg>
+      <div class="signglow"></div>
+      <div class="sign" set:html={sign(entrance.sign)} />
+      <div class="haze"></div>
+      <svg class="city" viewBox="0 0 1000 130" preserveAspectRatio="none" set:html={city()} />
+    </div>
+    <div class="stage"><div class="bob"><div class="lift"><div class="world"></div></div></div></div>
+    <div class="vig"></div>
+    <div class="grain"></div>
+    <div class="sf"></div>
+  </div>
+  <div class="ui">
+    <div class="start">
+      <p>{entrance.call}</p>
+      <button id="lo-enter" type="button">{entrance.enter}</button>
+    </div>
+    <button id="lo-skip" type="button">{entrance.skip}</button>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" set:html={sprite()} />
+</div>
+
+<script>
+  import { initEntrance } from '../../scripts/entrance/play';
+  initEntrance();
+</script>

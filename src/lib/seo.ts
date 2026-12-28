@@ -61,11 +61,10 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
   };
 }
 
-/** A product's text for link previews: its description, else its title, price, sizes and its
- *  line in the magazine (his words). */
-export function productSummary(product: Product, line?: string | null): string {
+/** A product's text for link previews: the first line of its description, else its title,
+ *  price and sizes. */
+export function productSummary(product: Product): string {
   const sizes = product.variants.map((v) => v.size);
   const range = sizes.length > 1 ? `Sizes ${sizes[0]} to ${sizes[sizes.length - 1]}.` : '';
-  const said = line?.trim() ? (/[.!?]$/.test(line.trim()) ? line.trim() : `${line.trim()}.`) : '';
-  return product.description?.split('\n')[0] ?? `${product.title}, ${formatPrice(product.price)}. ${range} ${said}`.replace(/\s+/g, ' ').trim();
+  return product.description?.split('\n')[0] ?? `${product.title}, ${formatPrice(product.price)}. ${range}`.trim();
 }

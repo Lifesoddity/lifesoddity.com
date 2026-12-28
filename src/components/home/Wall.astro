@@ -1,0 +1,89 @@
+---
+// The wall: every piece standing on white, a code under each, nothing else until the pointer is
+// over one (its name and price, or its drop for an archive piece; always shown on touch screens).
+// It is the home page's first screen, and the entrance ends on it: the merch stand's display is a
+// copy of this screen (scripts/entrance/play.ts clones [data-wall]), so its first screen must fit
+// the screen. The columns and the piece size follow the number of pieces (--n2, --n3, --n4, --rows).
+import { Image } from 'astro:assets';
+import type { Piece, Photo } from '../../lib/pieces';
+import { formatPrice } from '../../lib/money';
+import { shopifyImage, shopifySrcset } from '../../lib/shopify';
+import { status, wall } from '../../content/copy/common';
+
+interface Props {
+  pieces: Piece[];
+}
+
+const { pieces } = Astro.props;
+const n = pieces.length;
+const rows = Math.min(3, Math.ceil(n / 4));
+const vars = `--n2:${Math.max(1, Math.min(n, 2))};--n3:${Math.max(1, Math.min(n, 3))};--n4:${Math.max(1, Math.min(n, 4))};--rows:${Math.max(1, rows)};--cmax:${[340, 340, 280, 240][rows]}px`;
+const sizes = '(min-width: 1100px) 340px, (min-width: 700px) 260px, 45vw';
+
+const meta = (p: Piece) =>
+  p.status === 'archive' ? `${p.title} · ${wall.archive(p.drop ?? '')}` :
+  p.status === 'soldout' ? `${p.title} · ${status.soldout}` :
+  `${p.title} · `;
+---
+
+<section class="wall" data-wall aria-label={wall.label} style={vars}>
+  {pieces.map((p) => {
+    const Tag = p.href ? 'a' : 'div';
+    const photo = (ph: Photo, cls: string) =>
+      ph.kind === 'local'
+        ? <Image class={cls} src={ph.image} alt={cls.includes('back') ? '' : ph.alt} widths={[240, 400, 680]} sizes={sizes} loading="eager" />
+        : <img class={`${cls} photo`} src={shopifyImage(ph.image.src, 680)} srcset={shopifySrcset(ph.image.src, [240, 400, 680, 1000])} sizes={sizes} width={ph.image.width} height={ph.image.height} alt={cls.includes('back') ? '' : ph.alt} loading="eager" />;
+    return (
+      <Tag class:list={['item', p.status]} href={p.href ?? undefined} data-live={p.product ? p.key : undefined}>
+        <span class="pic">
+          {p.front && photo(p.front, p.back ? 'front has-back' : 'front')}
+          {p.back && photo(p.back, 'back')}
+        </span>
+        <span class="code">{p.code}</span>
+        <span class="meta">{meta(p)}{p.status === 'live' && p.product && <span class="num" data-live-price>{formatPrice(p.product.price)}</span>}</span>
+      </Tag>
+    );
+  })}
+</section>
+
+<style>
+  .wall {
+    min-height: calc(100svh - var(--mast));
+    display: grid;
+    grid-template-columns: repeat(var(--n2), minmax(0, 240px));
+    justify-content: center;
+    align-content: center;
+    column-gap: clamp(16px, 6vw, 100px);
+    row-gap: clamp(28px, 4vw, 48px);
+    padding: 8px var(--pad) 64px;
+  }
+  @media (min-width: 700px) {
+    .wall { grid-template-columns: repeat(var(--n3), minmax(0, 260px)); }
+  }
+  @media (min-width: 1100px) {
+    .wall {
+      grid-template-columns: repeat(var(--n4), minmax(0, min(var(--cmax), calc((100svh - 290px) / var(--rows)))));
+      row-gap: 28px;
+      padding-bottom: 24px;
+    }
+  }
+  .item { position: relative; display: block; text-align: center; text-decoration: none; outline-offset: 8px; }
+  .pic { position: relative; display: block; aspect-ratio: 1; }
+  .pic :global(img) { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; transition: opacity .25s; }
+  .pic :global(img.photo) { inset: 10%; width: 80%; height: 80%; }
+  .pic :global(.back) { opacity: 0; }
+  .item:hover :global(.back), .item:focus-visible :global(.back) { opacity: 1; }
+  .item:hover :global(.has-back), .item:focus-visible :global(.has-back) { opacity: 0; }
+  .soldout .pic { opacity: .45; }
+  .code { display: block; margin-top: clamp(8px, 1.6vw, 20px); font-size: clamp(19px, 2.3vw, 31px); letter-spacing: .08em; }
+  .meta { display: block; margin-top: 6px; font-size: 13px; color: var(--mute); opacity: 0; transition: opacity .2s; }
+  .item:hover .meta, .item:focus-visible .meta { opacity: 1; }
+  @media (hover: none) { .meta { opacity: 1; } }
+  @media (min-width: 1100px) {
+    .code { margin-top: 12px; font-size: 20px; line-height: 1.3; }
+    .meta { position: absolute; left: 0; right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pic :global(img), .meta { transition: none; }
+  }
+</style>

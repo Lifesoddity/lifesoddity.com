@@ -2,14 +2,17 @@
 
 Read this before changing anything. It is for whoever maintains the site next, person or AI.
 
-The site is the storefront of Life's Oddity, a small streetwear label. Its look is a 2000s gossip
-weekly where every drop is the cover story ("Spotted"). Shopify keeps the products, stock,
-orders and checkout. This site reads the products from Shopify when it builds, refreshes price
-and stock in the page, keeps the bag in the visitor's browser, and sends the bag to Shopify's
-own checkout. It is static (Astro), hosted on Netlify, deployed from `main`.
+The site is the storefront of Life's Oddity, a small streetwear label. It opens on a
+first-person arrival at an awards night: a red carpet under searchlights, the press flashing,
+doors opening onto a theater, up onto the stage to the merch stand, whose lit display becomes the
+shop. The shop itself is plain: every piece cut out on white, a code under each.
 
-`DESIGN.md` is the design reference: colours, type, components, motion. `README.md` has the
-going-live steps and the waitlist how-to.
+Shopify keeps the products, stock, orders and checkout. This site reads the products from
+Shopify when it builds, refreshes price and stock in the page, keeps the bag in the visitor's
+browser, and sends the bag to Shopify's own checkout. It is static (Astro), hosted on Netlify,
+deployed from `main`.
+
+`DESIGN.md` is the design reference. `README.md` has the going-live steps.
 
 ## Commands
 
@@ -28,67 +31,60 @@ newer Node than the owner's machine has.
 
 | Change | Where |
 |---|---|
-| A new product, a price, sizes, stock, product photos | Shopify admin only. The site picks it up on the next build. |
-| Which drop a product belongs to | Its Shopify tag `act:<slug>`. Untagged products are shown as part of a new, unnamed drop. |
-| A new drop (its name, date, definition, playlist, credits, campaign photos) | `src/content/acts.ts`, one new entry. Photos go in `src/assets/campaign/` and are listed in `src/assets/index.ts`. |
-| The next drop's name and date | `src/content/acts.ts`, `nextDrop`. Until both are set, the next-drop cover is stamped UNCONFIRMED. |
-| A playlist's Spotify link | `src/content/acts.ts`, the act's `playlist.spotify`. With a link, the strip becomes the full player with PLAY. |
-| How a product looks in the story and the shop (giant word, ground colour, cut-out) | `src/content/pieces.ts`, keyed by the Shopify handle. Optional: a product with no entry still shows everywhere. |
-| Archive pieces no longer in Shopify | `src/content/pieces.ts`, `archivePieces`. |
-| Words on a page | `src/content/copy/<page>.ts`. Words shared by several pages: `copy/common.ts`. The brand's name, lines and links: `src/content/site.ts`. |
-| Colours, type, spacing, motion timings | The tokens at the top of `src/styles/global.css`. |
-| A page's layout | `src/components/<page>/`. The route files in `src/pages/` only assemble them. |
-| Parts every page uses (buy box, player, page head, print, waitlist form, header, footer, bag) | `src/components/ui/` and `src/components/layout/`. A change there shows on every page: check them all. |
-| Behaviour in the browser (bag, buy button, live price, scroll story, player, waitlist) | `src/scripts/`. |
-| The way in (the ALL ACCESS pass, once per visit) | `src/components/layout/Gate.astro`; its words in `copy/common.ts` (`gate`). ENTER NOW starts the radio (`lo:enter`, `src/scripts/player.ts`). On an iPhone only a tap on Spotify's own play button can start its music, so Spotify's real play button, cut out of its player, lies under the white disc on ENTER NOW, with our disc drawn over it and the tap passing through (`.radio[data-mode="gate"]` in `Radio.astro`, `PLAY_AT` in `player.ts`). The owner chose this knowing Spotify's embed terms ask for the player to be shown unaltered. If Spotify moves its button, measure it again and update both. |
-| The radio that keeps playing between pages | `src/components/layout/Radio.astro` (the docked strip) and `src/scripts/player.ts`. A playlist marked `standIn` in `acts.ts` is a placeholder until the real link is in. |
+| A new product, a price, sizes, stock, product photos | Shopify admin only. The site picks it up on the next build: it joins the wall and gets its own page. |
+| How a product stands on the wall | Its cut-out (the piece alone, background removed) in `src/assets/cutouts/`, listed in `src/assets/index.ts` and set in `src/content/pieces.ts` under its Shopify handle. Without one, its first Shopify photo stands there as it is, so make that photo the piece alone on white. The build log lists every product still waiting on a cut-out. |
+| A piece's code under it on the wall ("SD-01") | Made from its name (the first letters of its first two words, leaving out "the" and garment words). To set one by hand: `code` in `src/content/pieces.ts`. |
+| Archive pieces no longer in Shopify | `src/content/pieces.ts`, `archivePieces`. One stands on the wall once it has a cut-out; it shows no price and has no page. |
+| Words on the site | `src/content/copy/common.ts`. The brand's name, lines and links: `src/content/site.ts`. |
+| Colours, type, spacing | The tokens at the top of `src/styles/global.css`. The entrance has its own sheet, `src/styles/entrance.css`. |
+| The wall | `src/components/home/Wall.astro`. The number of columns and the size of each piece follow the number of pieces. |
+| The product page | `src/pages/products/[handle].astro`, with the buy box in `src/components/ui/BuyBox.astro`. |
+| Masthead, footer, bag | `src/components/layout/`. A change there shows on every page: check them all. |
+| Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
+| The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/styles/entrance.css` (its looks). |
 | Reading Shopify | `src/lib/shopify.ts`. It uses the Storefront API when `SHOPIFY_STOREFRONT_TOKEN` is set, otherwise the store's public product pages, and falls back to `src/data/products.snapshot.json` if Shopify cannot be reached. |
 | Headers, redirects, build settings | `netlify.toml`. |
 
+## The entrance
+
+- It plays once per visit (sessionStorage `lo-entered`), after one tap on ENTER. Skip and Escape
+  end it at once. It never plays for a visitor who asks for reduced motion, and always plays on
+  `/?entrance` (the footer's "Watch the entrance" link). Without script there is no entrance.
+- The decision is made by a small inline script before the first paint, so the wall never flashes
+  first.
+- The last frame is the page itself: the display on the merch stand is a copy of the masthead and
+  the wall, placed so that when the camera stops it covers the screen pixel for pixel. Anything
+  that changes the wall's first screen changes the display too, with no extra work. Keep the
+  wall's first screen exactly one screen tall.
+- `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames.
+- Its world units, the depth of each part (doors, stage, counter, display) and the timeline are
+  described at the top of `scene.ts` and `play.ts`. Moving one part means checking the frames
+  around it: the inside stays lower than the front of the building and inside its width, or it
+  shows over the roof from the street.
+- Performance (the owner notices lag): every motion is a transform or an opacity. What cannot be
+  seen is not drawn: the theater (`.inside`) only from the moment the doors open, the street
+  (`.street`) and the sky only until the camera is through the doors. Flashes are fired as the
+  walk reaches them, never all set up at once (each pending animation makes the browser prepare a
+  layer). Long floors, walls and ceilings are cut into short pieces so none passes through the
+  camera while on screen, and there is no single huge plane (a giant ground once made whole
+  layers vanish on the GPU). The world is emptied when the
+  entrance ends.
+
 ## Design rules (the short version; DESIGN.md has the rest)
 
-- Colour owns whole regions: yellow, pink, red, black, white. League Gothic for coverlines,
-  Libre Franklin for reading, Mr Dafoe script on tape, used sparingly.
-- Each photo has one main place. Product shots appear as their cut-out or straight on a
-  contrasting ground. The tilted, white-bordered print is for campaign photos (people, places,
-  the letter), never for a product shot.
-- The home page's scroll story uses one composition for every product: the giant word, the piece
-  over it, its tag and its price badge. A new product gets a new scene in the same composition,
-  not a new layout.
-- Use the width: no lone narrow column with half the screen empty.
-- Motion: animate only `transform` and `opacity`, nothing loops, nothing page-tall repaints, and
-  every effect has a still version under reduced motion. The owner notices lag.
-- The parallax drift (what moves on scroll, and how fast) is one block in `global.css`, scaled by
-  `--dk` on wider screens; the About timeline's self-drawing rails are in `Timeline.astro`. Moving a
-  layer next to text: check that the two part as the page scrolls, never meet, at 375, 768, 1024,
-  1280 and 1440. The pen marks (`.mark`) draw with the scroll too: `src/scripts/ink.ts` measures each
-  line's length on screen, global.css slides the ink along it.
-- Everything pink draws itself (the pink block in `global.css`): lettering writes on, tapes unroll,
-  question marks are drawn, pink words sweep in, quote marks slap on. Pink on a page's first screen
-  has no scroll left, so `inkIntro` in `ink.ts` plays it once on load (after the entry pass lifts),
-  top to bottom. New pink goes in both lists. None of this, pen marks included, runs on the home
-  page (the owner's call): it keeps its own motion and its marks simply show.
+- Two worlds. The entrance: night, gold, red velvet, drawn in perspective. The shop: white, black,
+  IBM Plex Mono, nothing that competes with the pieces.
+- Every piece on the wall is a real piece: a Shopify product or an archive piece with its own
+  photo. Never a stand-in.
 - The buy button is never greyed out unless the piece is sold out: PICK A SIZE, then ADD TO BAG,
   then CHECKOUT · BAG (n).
-
-## Pages change without a reload
-
-So the radio keeps playing, moving between pages swaps the page in place (Astro's ClientRouter,
-set up in `Base.astro`). The bag drawer, the radio and the announcer are marked `data-keep` and
-never leave. Two rules follow:
-
-- A script that binds to the page runs through `onPage()` from `src/scripts/page.ts`, never just
-  once at load: it runs again after every page change. Listeners on `window` or `document` take
-  the `signal` it gives, and observers and timers stop on that signal's `abort`.
-- A form or link that must do a full page load gets `data-astro-reload` (the waitlist form has it).
+- Motion: animate only `transform` and `opacity`. The owner notices lag.
 
 ## Writing rules
 
 - The site speaks as Life's Oddity, in the brand's own words: "Highlighting the oddities of
-  everyday life", "Hollywood dream turned nightmare", "Life Is Odd". Never "he", "his" or "him"
-  about the founder.
-- Never invent a fact. A fact not given yet is left out. The UNCONFIRMED stamp is only for the
-  next drop's name and date, once per page.
+  everyday life", "Life Is Odd", "Showtime starts now." Never "he", "his" or "him" about the founder.
+- Never invent a fact. A fact not given yet is left out.
 - Nothing technical on screen: no "null", no raw decimals, no labels like "from API". Prices are
   whole dollars.
 - No em dashes. Short, plain sentences.
@@ -98,7 +94,8 @@ never leave. Two rules follow:
 1. `npm run build` exits 0. Read the `[launch]` lines in its log: what the site still waits on.
 2. `npm run check` shows 0 errors.
 3. Look at every page you touched at 375, 768, 1024, 1280x720 and 1440 wide: no sideways
-   scroll, no text over text, no empty boxes.
+   scroll, no text over text, no empty boxes. For the entrance, check a few frames with `?t=`
+   and that the last frame (`t=8.6`) matches the page (`t=9.6`).
 4. Work on a branch: a pull request gets a free Netlify preview. Merge to `main` in batches:
    every production deploy costs Netlify credits.
 

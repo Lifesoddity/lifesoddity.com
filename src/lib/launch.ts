@@ -1,13 +1,14 @@
 // The launch guard: once per build, lists every fact the site still waits on, in the build log.
 // Two kinds:
 // - "before launch": the site works without it on a preview, but not as lifesoddity.com.
-// - "waiting on Life's Oddity": the pages leave it out or stamp it until it is given.
+// - "waiting on Life's Oddity": the pages leave it out until it is given.
 // With LAUNCH_STRICT=1 (set in Netlify's environment variables once the domain moves), a
 // "before launch" item fails the build instead of warning, so a live deploy never ships without it.
 // Called from the base layout (src/components/layout/Base.astro); runs once per build.
 
-import { acts, nextDrop } from '../content/acts';
 import { getProducts, productSource, STORE_DOMAIN } from './shopify';
+import { getPieces } from './pieces';
+import { productExtras } from '../content/pieces';
 
 interface Missing {
   fact: string;
@@ -35,17 +36,13 @@ export function launchCheck(): Promise<void> {
       });
     }
 
-    if (!nextDrop.name || !nextDrop.opens) {
-      waiting.push({ fact: "the next drop's name and date (stamped UNCONFIRMED where the next drop is shown)", where: 'src/content/acts.ts nextDrop' });
-    }
-    for (const act of acts) {
-      if (!act.playlist.spotify) {
-        waiting.push({ fact: `the Spotify link of "${act.playlist.name}" (shown as a strip until then)`, where: `src/content/acts.ts ${act.slug}.playlist.spotify` });
-      } else if (act.playlist.standIn) {
-        waiting.push({ fact: `the real Spotify link of "${act.playlist.name}" (a stand-in playlist plays until then)`, where: `src/content/acts.ts ${act.slug}.playlist` });
-      }
-      if (act.subtitle && !act.subtitleConfirmed) {
-        waiting.push({ fact: `an OK to print "${act.subtitle}" large (kept small until then)`, where: `src/content/acts.ts ${act.slug}.subtitleConfirmed` });
+    const pieces = await getPieces();
+    for (const piece of pieces) {
+      if (piece.product && !productExtras[piece.key]?.cutout) {
+        waiting.push({
+          fact: `a cut-out photo of "${piece.title}" (its first Shopify photo stands on the wall until then)`,
+          where: `src/content/pieces.ts productExtras['${piece.key}'], or make its first Shopify photo the piece alone on white`,
+        });
       }
     }
 

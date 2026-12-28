@@ -2,7 +2,7 @@
 // to Shopify's own checkout through a cart link, in the same tab: in-app browsers block popups.
 // If storage is blocked (a private window), the bag still works for the visit.
 
-import { slap } from './motion';
+import { rise } from './motion';
 
 export interface BagItem {
   /** Shopify variant id. */
@@ -75,7 +75,7 @@ export function addToBag(item: Omit<BagItem, 'q'>, qty = 1) {
   const added = document.querySelector('.bag-added');
   if (added) {
     added.classList.add('is-on');
-    slap(added);
+    rise(added);
     window.setTimeout(() => added.classList.remove('is-on'), 1900);
   }
 }
@@ -102,7 +102,7 @@ export function checkoutUrl(domain: string): string {
   return `https://${domain}/cart/${lines}${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`;
 }
 
-/** The count in the masthead. Run again on every page: each page brings its own masthead. */
+/** The count in the masthead. */
 export function syncBag() {
   const n = bagCount();
   document.querySelectorAll('[data-bag-count]').forEach((el) => { el.textContent = String(n); });
