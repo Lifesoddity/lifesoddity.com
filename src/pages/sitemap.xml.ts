@@ -1,6 +1,5 @@
-// The site's pages for search engines, built with the site: the sections and one page per
-// Shopify product, so a product added in Shopify is listed on the next build. /joined and the
-// 404 page stay out (noindex).
+// The site's pages for search engines, built with the site: home and one page per Shopify
+// product, so a product added in Shopify is listed on the next build. The 404 page stays out.
 
 import type { APIRoute } from 'astro';
 import { site } from '../content/site';
@@ -10,7 +9,7 @@ const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 
 export const GET: APIRoute = async () => {
   const pieces = await getPieces();
-  const paths = ['/', '/shop/', '/drop/', '/lookbook/', '/about/', ...pieces.filter((p) => p.product).map((p) => `/products/${p.product!.handle}/`)];
+  const paths = ['/', ...pieces.filter((p) => p.product).map((p) => `/products/${p.product!.handle}/`)];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

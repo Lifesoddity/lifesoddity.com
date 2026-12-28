@@ -22,24 +22,59 @@
     Content-Security-Policy = "frame-ancestors 'none'"
     X-Frame-Options = "DENY"
 
-# The old Shopify store's paths, which reach this site once the main domain points here.
-# Collections and pages were permanent; the cart and search land on the shop for now.
+# The old Shopify store's paths, which reach this site once the main domain points here, and
+# the first design's sections, which the wall on the home page replaced. All land on the wall.
 [[redirects]]
   from = "/collections/*"
-  to = "/shop/"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/pages/*"
-  to = "/about/"
+  to = "/"
   status = 301
 
 [[redirects]]
   from = "/cart"
-  to = "/shop/"
+  to = "/"
   status = 302
 
 [[redirects]]
   from = "/search"
-  to = "/shop/"
+  to = "/"
   status = 302
+
+[[redirects]]
+  from = "/shop"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/shop/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/drop"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/drop/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/lookbook"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/joined"
+  to = "/"
+  status = 301
