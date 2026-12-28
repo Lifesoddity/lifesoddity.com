@@ -27,11 +27,11 @@ export const contact = {
   href: 'https://ig.me/m/lifesoddity',
 };
 
-/** The entrance's soundtrack: it starts with the tap on ENTER (scripts/entrance/tune.ts). The radio
- *  version, which Spotify does not mark explicit. Change the song here: its Spotify link, title and
- *  artist. */
+/** The entrance's soundtrack: it starts with the tap on ENTER (scripts/entrance/tune.ts). The
+ *  album release (After Hours), which Spotify does not mark explicit. Change the song here: its
+ *  Spotify link, title and artist; prefer a version Spotify does not mark explicit. */
 export const soundtrack = {
-  title: 'Paparazzi',
-  artist: 'Xzibit',
-  spotify: 'https://open.spotify.com/track/5DDTrZnfoSRXSAIXorqA3U',
+  title: 'Blinding Lights',
+  artist: 'The Weeknd',
+  spotify: 'https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b',
 };
