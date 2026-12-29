@@ -8,6 +8,11 @@ colors:
   line: "#E8E8E8"
   sold: "#9A9A9A"
   night: "#04060F"
+  dusk: "#6E1C4A"
+  coral: "#EC6F80"
+  peach: "#FFD9B0"
+  teal: "#2E8F91"
+  cream: "#FFF4E6"
   gold: "#D9AD4F"
   gold-light: "#F6DC8A"
   gold-dark: "#7A5418"
@@ -62,12 +67,15 @@ components:
 
 Two worlds, one after the other.
 
-**The entrance** is a night out: a first-person walk up a red carpet in Los Angeles. Searchlights
-sweep a teal-to-gold horizon, a full moon hangs over hills shaped like the logo's mountain line,
-and LIFE'S ODDITY glows on the hillside where another city's sign would stand. Photographers in
-two rows flash from behind red ropes and gold stanchions, a crowd with phones up stands behind
-them, palms frame the street. The Deco doors open onto a theater: red velvet seats, chandeliers,
-a gold arch, tied-back curtains. The camera climbs the steps onto the stage to a merch stand, and
+**The entrance** is an evening out in mid-century Hollywood, painted like a gouache poster: a
+first-person walk up a red carpet under a pink sky. Cream searchlights sweep a peach horizon, a
+full moon and thin four-point sparkles hang over violet hills shaped like the logo's mountain
+line, and LIFE'S ODDITY glows on the hillside where another city's sign would stand. A press pack
+in black silhouette (licensed artwork, glossy lenses, white flash heads) flashes from behind red
+ropes and gold stanchions, a crowd with phones up stands behind them, palms frame the street. A
+teal Deco front with two giant gold trophies (the brand's own award, a figure holding the logo's
+mountain) opens onto a theater: pink walls, teal velvet seats, chandeliers, a gold arch, red
+curtains tied back. The camera climbs the steps onto the stage to a merch stand, and
 its lit display fills the screen.
 
 **The shop** is the display, up close: plain white, every piece cut out and standing alone, a
@@ -79,8 +87,10 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 
 - The shop uses ink on paper and one grey for what is secondary (`mute`), one hairline grey
   (`line`). No accent colour. A sold-out piece fades to 45% on the wall.
-- The entrance uses night blues, gold (posts, frames, the arch, the song's disc) and reds (carpet,
-  ropes, velvet). The guest-list ribbon on the wall is the one place the shop borrows them: red
+- The entrance uses the mid-century palette: a plum-to-coral-to-peach sky (`dusk`, `coral`,
+  `peach`), teal for the building and the seats (`teal`), cream highlights (`cream`), gold (posts,
+  frames, the arch, the trophies, the song's disc) and reds (carpet, ropes, curtains). People are
+  black silhouettes that fade to plum with distance. The guest-list ribbon on the wall is the one place the shop borrows them: red
   velvet with gold edges. Light is warm: flashes are a cool white, everything else leans gold.
 
 ## Typography

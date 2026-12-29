@@ -85,6 +85,11 @@ newer Node than the owner's machine has.
   not emulate a screen size (`Emulation.setDeviceMetricsOverride`): clicks then never reach the
   player, on this site or any other. Use a real window size, and leave a few milliseconds between
   the press and the release.
+- The press photographers are artwork the store licensed, traced into outlines in
+  `src/scripts/entrance/press.art.ts` (two groups of three, their lenses and flash heads measured).
+  It is in this public repository for now, by the owner's decision, and is to move to the store's
+  Shopify files later; do not copy it elsewhere or reuse it outside this site. Without that file
+  the scene falls back to the drawn photographers in `scene.ts`.
 - Its world units, the depth of each part (doors, stage, counter, display) and the timeline are
   described at the top of `scene.ts` and `play.ts`. Moving one part means checking the frames
   around it: the inside stays lower than the front of the building and inside its width, or it
@@ -108,7 +113,7 @@ newer Node than the owner's machine has.
 
 ## Design rules (the short version; DESIGN.md has the rest)
 
-- Two worlds. The entrance: night, gold, red velvet, drawn in perspective. The shop: white, black,
+- Two worlds. The entrance: a mid-century Hollywood evening, pink, teal, gold, drawn in perspective. The shop: white, black,
   IBM Plex Mono, nothing that competes with the pieces.
 - Every piece on the wall is a real piece: a Shopify product or an archive piece with its own
   photo. Never a stand-in.

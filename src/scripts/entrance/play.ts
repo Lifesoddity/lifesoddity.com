@@ -68,7 +68,8 @@ export function initEntrance() {
     world.innerHTML = made.html;
     paps = made.paps;
     flashes = [...world.querySelectorAll<HTMLElement>('.fl')];
-    lits = [...world.querySelectorAll('.lit')];
+    // each flash lights the drawing it belongs to (a press group has several flashes, one drawing)
+    lits = flashes.map((f) => f.parentElement?.querySelector('.lit')).filter((l): l is Element => !!l);
     // the display on the stand is the page's own first screen: the masthead and the wall
     const panel = world.querySelector<HTMLElement>('.panel')!;
     const mast = document.querySelector('.mast')?.cloneNode(true) as HTMLElement | undefined;
@@ -175,7 +176,8 @@ export function initEntrance() {
     skip.animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
     // the song's disc leaves its corner before the display's guest-list ribbon arrives there, to
     // come back in the masthead
-    q('.sound').animate([{ opacity: 1 }, { opacity: 0 }], o(400, 6800));
+    // (from whatever it shows: it shows only once the music has loaded)
+    q('.sound').animate([{ opacity: 0 }], o(400, 6800));
     intro.animate([], o(1, 6800)).onfinish = () => tune?.away();
     sky.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], o(5000, 0, 'ease-in'));
     // the press: each photographer fires two to four times while they are in range

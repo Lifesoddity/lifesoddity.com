@@ -33,8 +33,9 @@ export const seed = (n: number): Rand => () => {
 
 export const f1 = (n: number) => n.toFixed(1);
 
-/** Farther things sink into the night haze: dark near, bluer far. */
-function haze(d: number, near = [7, 10, 20], far = [17, 24, 44]) {
+/** Farther things sink a little into the evening haze: black near, a dark plum far. The press
+ *  stays silhouettes all the way (the colour is set once, by the distance at the start). */
+function haze(d: number, near = [10, 7, 11], far = [64, 34, 54]) {
   const t = Math.min(1, Math.max(0, (d - 1500) / 3500));
   return `rgb(${near.map((c, i) => Math.round(c + (far[i] - c) * t)).join(',')})`;
 }
@@ -47,9 +48,10 @@ export function sign(text: string) {
   return [...text].map((c) => (c === ' ' ? '<span>&nbsp;</span>' : `<span style="transform:translateY(${f1(r() * 6 - 3)}px) rotate(${f1(r() * 4 - 2)}deg)">${c}</span>`)).join('');
 }
 
-/** The brightest stars, with their four-point glint. */
+/** Sparkles, like a mid-century poster's: thin four-point bursts of different sizes. */
 export function sparks() {
-  return [[12, 40], [27, 96], [44, 18], [61, 64], [88, 26], [94, 118], [5, 132], [37, 140]].map(([x, y]) => `<i class="spark" style="left:${x}%;top:${y}px"></i>`).join('');
+  return [[12, 40, 1.6], [27, 96, 0.8], [44, 18, 1.1], [61, 64, 2], [88, 26, 1.2], [94, 118, 0.9], [5, 132, 1.3], [37, 140, 0.7], [74, 150, 1], [53, 120, 0.6], [20, 176, 0.8], [83, 186, 1.4], [68, 22, 0.7], [3, 70, 0.9]]
+    .map(([x, y, z]) => `<i class="spark" style="left:${x}%;top:${y}px;--z:${z}"></i>`).join('');
 }
 
 /** The ridge of the logo's mountain line, over a 1000-wide hill. */
@@ -81,9 +83,9 @@ export function hills() {
 
 /** The city: a dim far row and a lit near row of towers, windows in warm, pink and cyan. */
 export function city() {
-  const r = seed(5), pal = ['#ffcf7a', '#ffe7b0', '#ff7eb6', '#8fdcff', '#ffa25a'];
+  const r = seed(5), pal = ['#ffe9b8', '#fff6dc', '#ffb3c7', '#9fe8e0', '#ffd08a'];
   let s = '<defs>' + pal.map((c, i) => `<pattern id="lo-w${i}" width="5" height="6" patternUnits="userSpaceOnUse"><rect x="1.2" y="1.2" width="2" height="2.6" fill="${c}"/></pattern>`).join('') + '</defs>';
-  for (const [lo, hi, col, op] of [[18, 70, '#111a3e', 0.35], [26, 124, '#070b1f', 0.85]] as const) {
+  for (const [lo, hi, col, op] of [[18, 70, '#8a6a9e', 0.35], [26, 124, '#45305f', 0.85]] as const) {
     let x = -10;
     while (x < 1010) {
       const w = 10 + r() * 26, hh = lo + r() * (hi - lo) * (r() < 0.25 ? 1 : 0.6), y = 130 - hh, c = Math.floor(r() * pal.length);
@@ -117,7 +119,144 @@ function palm() {
       }
     }
   });
-  return `<path d="M184 950C196 700 210 420 224 134L240 134C228 420 218 700 214 950Z"/><path d="M190 900h22M194 820h22M198 740h21M202 660h20M206 580h19M210 500h18M214 420h17M218 340h16M221 260h15" stroke="rgba(120,140,190,.12)" stroke-width="3"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="226" cy="140" r="9"/><circle cx="240" cy="144" r="8"/><circle cx="232" cy="150" r="8"/>`;
+  return `<path d="M184 950C196 700 210 420 224 134L240 134C228 420 218 700 214 950Z"/><path d="M190 900h22M194 820h22M198 740h21M202 660h20M206 580h19M210 500h18M214 420h17M218 340h16M221 260h15" stroke="rgba(255,200,210,.14)" stroke-width="3"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="226" cy="140" r="9"/><circle cx="240" cy="144" r="8"/><circle cx="232" cy="150" r="8"/>`;
+}
+
+/** The press artwork the store licensed, traced to outlines: groups of three photographers, with
+ *  their lenses and flash heads measured, in press.art.ts (licensed for this site only, see
+ *  AGENTS.md). Where that file is missing the scene uses the drawn photographers instead. */
+interface PressGroup {
+  w: number;
+  h: number;
+  d: string;
+  lenses: [number, number, number][];
+  flashes: { cx: number; cy: number; w: number; h: number; deg: number }[];
+}
+const PRESS: PressGroup[] | null = Object.values(import.meta.glob<{ PRESS: PressGroup[] }>('./press.art.ts', { eager: true }))[0]?.PRESS ?? null;
+/** Scene units per pixel of the artwork: its standing photographers come out about 320 tall. */
+const PX = 0.275;
+
+/** A press group's drawing: the outline, then the glossy lenses and the white flash heads. */
+function pressGroup(g: PressGroup) {
+  return `<path d="${g.d}" fill-rule="evenodd"/>` + g.lenses.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lo-lens)"/><circle cx="${x}" cy="${y}" r="${f1(r - 1.5)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>`).join('')
+    + g.flashes.map((f) => `<rect x="${f1(f.cx - f.w / 2)}" y="${f1(f.cy - f.h / 2)}" width="${f.w}" height="${f.h}" rx="3" fill="#fff"${f.deg ? ` transform="rotate(${f.deg} ${f.cx} ${f.cy})"` : ''}/>`).join('');
+}
+
+/** Points and directions, for drawing figures. A point marked sharp (third value 1) is a crisp
+ *  fold; the rest of an outline runs in smooth curves, like a hand-cut silhouette. */
+type V = [number, number];
+type Pt = V | [number, number, 1];
+const plus = (a: V, b: V, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k];
+const dir = (a: V, b: V): V => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+const nrm = (u: V): V => [-u[1], u[0]];
+const sharp = (p: V): Pt => [p[0], p[1], 1];
+
+/** A closed outline through the points: smooth curves everywhere, a tighter turn at a point marked
+ *  sharp (never a spike). `wob` lays a slight, steady unevenness along each edge, the way cloth
+ *  never runs dead straight; it is the same every time (no randomness), so the art never shifts. */
+function blob(ps: Pt[], wob = 0) {
+  if (wob) {
+    const out: Pt[] = [];
+    ps.forEach((p, i) => {
+      const q = ps[(i + 1) % ps.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy);
+      out.push(p);
+      if (l < 9) return;
+      const t = Math.sin(p[0] * 12.9898 + p[1] * 78.233) * 43758.5453, j = (t - Math.floor(t) - 0.5) * 2 * wob;
+      out.push([p[0] + dx * 0.5 - (dy / l) * j, p[1] + dy * 0.5 + (dx / l) * j]);
+    });
+    ps = out;
+  }
+  const n = ps.length, g = (i: number) => ps[(i + n) % n];
+  let d = `M${f1(ps[0][0])} ${f1(ps[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2), kb = b[2] ? 1 / 16 : 1 / 6, kc = c[2] ? 1 / 16 : 1 / 6;
+    d += `C${f1(b[0] + (c[0] - a[0]) * kb)} ${f1(b[1] + (c[1] - a[1]) * kb)} ${f1(c[0] - (e[0] - b[0]) * kc)} ${f1(c[1] - (e[1] - b[1]) * kc)} ${f1(c[0])} ${f1(c[1])}`;
+  }
+  return `<path d="${d}Z"/>`;
+}
+
+/** A sleeve or trouser leg: from `a` (inside the body), bent at `m`, to the cuff or hem at `e`.
+ *  Fuller round the outside of the bend, a fold in the crook, a turned cuff. */
+function tube(a: V, m: V, e: V, wa: number, wm: number, we: number, cuff = 2, fold = true) {
+  const u1 = dir(a, m), u2 = dir(m, e), n1 = nrm(u1), n2 = nrm(u2);
+  const L1 = Math.hypot(m[0] - a[0], m[1] - a[1]), L2 = Math.hypot(e[0] - m[0], e[1] - m[1]);
+  const out = u2[0] * n1[0] + u2[1] * n1[1] > 0 ? -1 : 1;
+  const bx = n1[0] + n2[0], by = n1[1] + n2[1], bl = Math.hypot(bx, by) || 1, nm: V = [bx / bl, by / bl];
+  const side = (s: number): Pt[] => {
+    const big = s === out, q = (p: V, n: V, w: number) => plus(p, n, s * w);
+    const crook: Pt[] = big || !fold ? [] : [q(plus(m, u2, L2 * 0.2), n2, (wm / 2) * 0.96), sharp(q(plus(m, u2, L2 * 0.28), n2, (wm / 2) * 0.74)), q(plus(m, u2, L2 * 0.36), n2, (wm + we) / 4)];
+    return [
+      sharp(q(a, n1, wa / 2)),
+      q(plus(a, u1, L1 * 0.5), n1, (wa + wm) / 4 + (big ? 1 : -0.3)),
+      big ? q(m, nm, (wm / 2) * 1.06) : fold ? sharp(q(m, nm, (wm / 2) * 0.8)) : q(m, nm, (wm / 2) * 0.96),
+      ...crook,
+      q(plus(m, u2, L2 * 0.64), n2, (wm + we) / 4 + (big ? 0.5 : 0)),
+      ...(fold ? [] : [q(plus(e, u2, -9), n2, we / 2 - 0.5), sharp(q(plus(e, u2, -6), n2, we / 2 + 1.2))]) as Pt[],
+      q(e, n2, we / 2),
+      sharp(q(plus(e, u2, 1.5), n2, we / 2 + cuff)),
+      q(plus(e, u2, 5), n2, we / 2 + cuff * 0.4),
+    ];
+  };
+  return blob([...side(1), ...side(-1).reverse()], 1.1);
+}
+
+/** A hand closed round the camera or a phone: a mitten from the wrist toward `t`, `z` long. */
+function fist(w: V, t: V, z: number) {
+  const u = dir(w, t), n = nrm(u), p = (a: number, b: number) => plus(plus(w, u, a), n, b);
+  return blob([p(-2, z * 0.5), p(z * 0.55, z * 0.62), p(z * 1.05, z * 0.4), p(z * 1.25, 0), p(z * 1.05, -z * 0.42), p(z * 0.5, -z * 0.6), p(-2, -z * 0.5)]);
+}
+
+/** A shoe under the trouser hem, its sole at `x, y`, the toe turned out to `side`. */
+const boot = (x: number, y: number, side: number, z = 1) => blob(([[-13, -10], [4, -13], [15, -9], [22, -3], [20, 1, 1], [-14, 1, 1], [-16, -5]] as const).map(([dx, dy, k]) => (k ? sharp([x + side * dx * z, y + dy * z]) : [x + side * dx * z, y + dy * z]) as Pt));
+
+/** A jacket or coat from the front: sloped shoulders, a crease down each side, and for an open
+ *  jacket the two front panels dropping a little below the hem with a gap between. */
+function jacket(cx: number, top: number, sw: number, ww: number, hw: number, bot: number, open = true) {
+  const h = bot - top, X = (dx: number, y: number): V => [cx + dx, y];
+  const half = (s: number): Pt[] => [
+    X(s * 11, top - 3),
+    X(s * sw * 0.3, top + 2),
+    X(s * (sw / 2 - 5), top + 8),
+    X(s * (sw / 2), top + 20),
+    X(s * (sw / 2 - 2), top + h * 0.32),
+    sharp(X(s * (ww / 2), top + h * 0.5)),
+    X(s * (ww / 2 + 1), top + h * 0.6),
+    X(s * (hw / 2), bot - 14),
+    sharp(X(s * (hw / 2), bot)),
+    ...(open ? [X(s * hw * 0.28, bot + 2), sharp(X(s * 5, bot + 6)), sharp(X(s * 2, bot - 8))] : [X(s * hw * 0.25, bot + 1)]),
+  ];
+  return blob([...half(-1), ...half(1).reverse()], 1.3);
+}
+
+/** A limb: joints (x, y, width) joined by tapered segments, rounded at each bend. Overlapping
+ *  shapes of one fill read as one silhouette. */
+type Joint = [number, number, number];
+function limb(js: Joint[]) {
+  let d = '';
+  for (let i = 0; i < js.length - 1; i++) {
+    const [x0, y0, w0] = js[i], [x1, y1, w1] = js[i + 1];
+    const L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+    d += `M${f1(x0 + (nx * w0) / 2)} ${f1(y0 + (ny * w0) / 2)}L${f1(x1 + (nx * w1) / 2)} ${f1(y1 + (ny * w1) / 2)}L${f1(x1 - (nx * w1) / 2)} ${f1(y1 - (ny * w1) / 2)}L${f1(x0 - (nx * w0) / 2)} ${f1(y0 - (ny * w0) / 2)}Z`;
+  }
+  return `<path d="${d}"/>` + js.slice(1).map(([x, y, w]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(w / 2)}"/>`).join('');
+}
+
+/** A head, its neck and ears, and hair: short, a cap (brim to one side), long, a bun, a ponytail,
+ *  curls, spiked up, a beanie. */
+type Hair = 'short' | 'cap' | 'long' | 'bun' | 'pony' | 'curls' | 'spiky' | 'beanie';
+function head(cx: number, cy: number, k: number, hair: Hair, side = 1) {
+  const rx = 15 * k, ry = 18 * k, c = (x: number, y: number, r: number) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>`;
+  let s = `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}"/><rect x="${f1(cx - 7 * k)}" y="${f1(cy + ry - 6)}" width="${f1(14 * k)}" height="${f1(16 * k)}"/>`;
+  s += `<ellipse cx="${f1(cx - rx)}" cy="${f1(cy + 2)}" rx="${f1(3.5 * k)}" ry="${f1(6 * k)}"/><ellipse cx="${f1(cx + rx)}" cy="${f1(cy + 2)}" rx="${f1(3.5 * k)}" ry="${f1(6 * k)}"/>`;
+  if (hair === 'short') s += `<ellipse cx="${f1(cx + side * 2)}" cy="${f1(cy - 7 * k)}" rx="${f1(rx + 1.5)}" ry="${f1(13 * k)}"/>` + c(cx - side * 9 * k, cy - 15 * k, 6 * k);
+  if (hair === 'cap') s += `<path d="M${f1(cx - rx - 2)} ${f1(cy - 4 * k)}Q${f1(cx - rx)} ${f1(cy - ry - 6)} ${f1(cx)} ${f1(cy - ry - 6)}Q${f1(cx + rx)} ${f1(cy - ry - 6)} ${f1(cx + rx + 2)} ${f1(cy - 4 * k)}Z"/><path d="M${f1(cx + side * rx * 0.4)} ${f1(cy - 8 * k)}L${f1(cx + side * (rx + 20 * k))} ${f1(cy - 3 * k)}L${f1(cx + side * rx * 0.4)} ${f1(cy - 1 * k)}Z"/>`;
+  if (hair === 'long') s += `<path d="M${f1(cx - rx - 3)} ${f1(cy - 2)}Q${f1(cx - rx - 4)} ${f1(cy - ry - 5)} ${f1(cx)} ${f1(cy - ry - 4)}Q${f1(cx + rx + 4)} ${f1(cy - ry - 5)} ${f1(cx + rx + 3)} ${f1(cy - 2)}L${f1(cx + rx + 6)} ${f1(cy + ry + 18 * k)}Q${f1(cx)} ${f1(cy + ry + 24 * k)} ${f1(cx - rx - 6)} ${f1(cy + ry + 18 * k)}Z"/>`;
+  if (hair === 'bun') s += `<ellipse cx="${f1(cx)}" cy="${f1(cy - 6 * k)}" rx="${f1(rx + 1)}" ry="${f1(13 * k)}"/>` + c(cx + side * 4 * k, cy - ry - 7 * k, 8 * k);
+  if (hair === 'pony') s += `<ellipse cx="${f1(cx)}" cy="${f1(cy - 6 * k)}" rx="${f1(rx + 1)}" ry="${f1(13 * k)}"/>` + limb([[cx + side * rx * 0.8, cy - 10 * k, 9 * k], [cx + side * (rx + 8 * k), cy + 10 * k, 8 * k], [cx + side * (rx + 5 * k), cy + 30 * k, 4 * k]]);
+  if (hair === 'spiky') s += blob([[cx - rx - 2, cy - 1], [cx - rx - 3, cy - 10 * k], [cx - rx + 1, cy - 23 * k], [cx - 9 * k, cy - 22 * k], [cx - 5 * k, cy - 28 * k], [cx, cy - 24 * k], [cx + 6 * k, cy - 29 * k], [cx + 10 * k, cy - 24 * k], [cx + rx + 1, cy - 25 * k], [cx + rx + 2, cy - 15 * k], [cx + rx + 2, cy - 2], [cx, cy - 10 * k]]);
+  if (hair === 'beanie') s += blob([[cx - rx - 2, cy - 2 * k], [cx - rx - 1, cy - 14 * k], [cx - 8 * k, cy - ry - 7 * k], [cx + 8 * k, cy - ry - 7 * k], [cx + rx + 1, cy - 14 * k], [cx + rx + 2, cy - 2 * k]]) + `<rect x="${f1(cx - rx - 3)}" y="${f1(cy - 9 * k)}" width="${f1(2 * rx + 6)}" height="${f1(9 * k)}" rx="3"/>`;
+  if (hair === 'curls') for (const [dx, dy, r] of [[-11, -10, 7], [-3, -16, 8], [7, -15, 8], [13, -7, 6.5], [-14, -1, 5.5], [15, 1, 5]]) s += c(cx + dx * k, cy + dy * k, r * k);
+  return s;
 }
 
 interface Pose {
@@ -126,60 +265,120 @@ interface Pose {
   /** Where the flash fires, in percent of the box. */
   fx: number;
   fy: number;
+  /** The whole figure, one fill. */
   body: string;
-  strap: string;
-  arms: string;
-  /** Camera body x, y, w, h; flash head x, y; lens x, y, radius. */
+  /** Camera body x, y, w, h; flash head x, y; lens x, y, radius; flash head w, h (24 by 20 if left out). */
   cam: number[];
 }
 
-/** Photographers: shooting at chest height (A, D in a cap), crouched (B), arms up (C). */
-const POSES: Record<'A' | 'B' | 'C' | 'D', Pose> = (() => {
-  const A: Pose = { w: 180, h: 320, fx: 50, fy: 13.4, body: '<path d="M62 320L64 262Q66 236 68 214L89 214L87 320Z"/><path d="M93 320L91 214L112 214Q114 236 116 262L118 320Z"/><path d="M50 228C46 184 48 144 58 126C66 112 78 107 90 107C102 107 114 112 122 126C132 144 134 184 130 228Q90 236 50 228Z"/><rect x="82" y="88" width="16" height="22"/><ellipse cx="90" cy="72" rx="19" ry="22"/><path d="M58 318h32v4H56ZM90 318h32l2 4H90Z"/>', strap: 'M66 92Q60 150 74 196', arms: 'M62 128L40 166L64 98M118 128L138 160L116 96', cam: [60, 62, 60, 36, 78, 32, 90, 82, 15] };
-  return {
-    A,
-    B: { w: 190, h: 220, fx: 50, fy: 20.5, body: '<path d="M30 220C30 196 44 184 70 184L120 184C146 184 160 196 160 220Z"/><path d="M50 198C46 160 52 132 64 120C74 110 84 106 95 106C106 106 116 110 126 120C138 132 144 160 140 198Z"/><rect x="87" y="90" width="16" height="20"/><ellipse cx="95" cy="74" rx="18" ry="21"/>', strap: 'M70 94Q62 140 80 176', arms: 'M66 124L46 154L70 96M124 124L142 150L120 94', cam: [66, 64, 58, 34, 83, 34, 95, 82, 14] },
-    C: { w: 180, h: 360, fx: 50, fy: 4.7, body: '<path d="M62 360L64 302Q66 276 68 256L89 256L87 360Z"/><path d="M93 360L91 256L112 256Q114 276 116 302L118 360Z"/><path d="M50 270C46 226 48 186 58 168C66 154 78 149 90 149C102 149 114 154 122 168C132 186 134 226 130 270Q90 278 50 270Z"/><rect x="82" y="130" width="16" height="22"/><ellipse cx="90" cy="114" rx="19" ry="22"/>', strap: 'M66 64Q56 160 72 230', arms: 'M62 170L42 118L70 62M118 170L138 118L110 62', cam: [58, 34, 64, 36, 78, 6, 90, 52, 15] },
-    D: { ...A, body: A.body + '<path d="M68 62Q70 44 90 42Q110 44 112 62Z"/><path d="M104 56L134 62L104 64Z"/>', cam: [60, 64, 60, 36, 74, 34, 90, 84, 15] },
-  };
+/** The camera's parts, so the flash's place in percent follows from them. */
+const at = (w: number, h: number, cam: number[]) => ({ w, h, cam, fx: ((cam[4] + (cam[9] ?? 24) / 2) / w) * 100, fy: ((cam[5] + (cam[10] ?? 20) / 2) / h) * 100 });
+
+/** Photographers, drawn as press silhouettes at true proportions: about 7.5 heads tall, shoulders a
+ *  quarter of the height, legs nearly half, the camera only a little over life size so the lens and
+ *  flash read as gear and not as a face. Elbows tucked (A), down on one knee (B), the camera held up
+ *  over the crowd (C), a cap and a bag with one elbow out level (D), an elbow over the head (E). */
+const POSES: Record<'A' | 'B' | 'C' | 'D' | 'E', Pose> = (() => {
+  const legs = (l: V[], r: V[], ground: number, lw = 27, rw = 27) => tube(l[0], l[1], l[2], lw, lw - 5, lw - 7, 1.2, false) + tube(r[0], r[1], r[2], rw, rw - 5, rw - 7, 1.2, false) + boot(l[2][0] - 2, ground, -1, 0.9) + boot(r[2][0] + 2, ground, 1, 0.9);
+  const arm = (s: V, e: V, w: V, t: V) => tube(s, e, w, 19, 16, 12, 1.6) + fist(plus(w, dir(e, w), 2), t, 12);
+  const A: Pose = { ...at(200, 344, [87, 35, 26, 19, 105, 17, 100, 45, 9.5, 14, 9]),
+    body: legs([[90, 192], [86, 268], [80, 329]], [[110, 192], [118, 268], [127, 329]], 342, 28, 26) + jacket(100, 68, 78, 70, 72, 198)
+      + arm([76, 96], [54, 110], [84, 60], [90, 46]) + arm([124, 96], [144, 118], [118, 62], [110, 46]) + head(100, 42, 0.8, 'spiky') };
+  const B: Pose = { ...at(200, 244, [87, 39, 26, 19, 72, 35, 100, 49, 9.5, 9, 14]),
+    // leaning in over the raised knee: the back rounds, the jacket rides up over the thigh
+    body: tube([92, 160], [78, 224], [58, 233], 30, 25, 21, 1.2, false) + boot(52, 242, -1, 0.9) + tube([114, 158], [146, 168], [144, 230], 31, 26, 21, 1.2, false) + boot(148, 242, 1, 0.9)
+      + jacket(100, 74, 86, 82, 86, 166) + arm([76, 100], [56, 118], [84, 64], [90, 50]) + arm([124, 100], [146, 122], [118, 66], [110, 50]) + head(100, 46, 0.8, 'beanie') };
+  const C: Pose = { ...at(200, 404, [87, 34, 26, 19, 105, 16, 100, 44, 9.5, 14, 9]),
+    body: legs([[90, 252], [84, 328], [78, 389]], [[110, 252], [114, 328], [121, 389]], 402) + jacket(100, 128, 78, 70, 72, 258)
+      + arm([72, 154], [46, 100], [82, 66], [88, 50]) + arm([128, 154], [154, 100], [118, 66], [112, 50]) + head(100, 102, 0.8, 'short', -1) };
+  const D: Pose = { ...at(200, 344, [87, 35, 26, 19, 84, 17, 100, 45, 9.5, 14, 9]),
+    body: legs([[90, 192], [88, 268], [85, 329]], [[110, 192], [116, 268], [121, 329]], 342, 26, 28) + jacket(100, 68, 80, 72, 74, 200)
+      // a camera bag on the hip, its strap across the chest
+      + tube([126, 78], [100, 128], [70, 176], 4, 4, 4, 0, false) + '<rect x="56" y="168" width="26" height="30" rx="4"/>'
+      + arm([76, 96], [56, 114], [84, 60], [90, 46]) + arm([124, 96], [160, 86], [122, 58], [112, 46]) + head(100, 42, 0.8, 'cap', 1) };
+  const E: Pose = { ...at(200, 344, [87, 35, 26, 19, 119, 30, 100, 45, 9.5, 9, 14]),
+    body: legs([[90, 192], [84, 268], [76, 328]], [[110, 192], [122, 266], [136, 327]], 342, 27, 28) + jacket(100, 68, 78, 70, 72, 198)
+      + arm([76, 94], [40, 50], [80, 26], [96, 32]) + arm([124, 96], [144, 118], [118, 62], [110, 46]) + head(100, 42, 0.8, 'short') };
+  return { A, B, C, D, E };
 })();
 
-/** A photographer: a rim-lit edge first, then the dark shape, arms, a camera strap, then the camera. */
+/** A photographer, as a press silhouette: one flat black figure, the camera over the face, then the
+ *  two things that catch the light, the flash head's white edge and the glossy lens in its thick
+ *  black ring. The flash sits on a stem above the camera or on a bar beside it. */
 function photographer(p: Pose) {
-  const [x, y, w, h, fx, fy, lx, ly, lr] = p.cam;
-  const gear = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><rect x="${fx}" y="${fy}" width="24" height="22" rx="3"/><rect x="${fx + 8}" y="${fy + 22}" width="8" height="${y - fy - 22}"/>`;
-  return `<g stroke="rgba(255,206,150,.3)" stroke-width="5" stroke-linejoin="round">${p.body}${gear}<path d="${p.arms}" fill="none" stroke-width="22" stroke-linecap="round"/></g>${p.body}<path d="${p.strap}" fill="none" stroke="rgba(160,170,200,.18)" stroke-width="2"/><path d="${p.arms}" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>${gear}<rect x="${fx + 3}" y="${fy + 3}" width="18" height="11" rx="2" fill="#4c577e"/><circle cx="${lx}" cy="${ly}" r="${lr}" fill="#151c36"/><circle cx="${lx}" cy="${ly}" r="${lr - 2}" fill="none" stroke="#5a668f" stroke-width="1.2"/><circle cx="${lx}" cy="${ly}" r="${f1(lr * 0.52)}" fill="#04060c"/><circle cx="${lx - 4}" cy="${ly - 4}" r="2.6" fill="#8aa0d6"/>`;
+  const [x, y, w, h, fx, fy, lx, ly, lr, fw = 24, fh = 20] = p.cam;
+  const stem = fy + fh <= y + 2 ? `<rect x="${fx + fw / 2 - 2}" y="${fy + fh - 1}" width="4" height="${y - fy - fh + 2}"/>`
+    : fx + fw <= x ? `<rect x="${fx + fw - 1}" y="${fy + fh / 2 - 2}" width="${x - fx - fw + 2}" height="4"/>`
+    : `<rect x="${x + w - 1}" y="${fy + fh / 2 - 2}" width="${fx - x - w + 2}" height="4"/>`;
+  return `${p.body}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><rect x="${f1(x + w * 0.32)}" y="${f1(y - h * 0.28)}" width="${f1(w * 0.36)}" height="${f1(h * 0.42)}" rx="2"/>${stem}<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2" stroke="#fff" stroke-width="2"/><circle cx="${lx}" cy="${ly}" r="${f1(lr + 3)}"/><circle cx="${lx}" cy="${ly}" r="${lr}" fill="url(#lo-lens)"/><circle cx="${lx}" cy="${ly}" r="${f1(lr - 0.8)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/>`;
+}
+
+/** The trophy at the doors: a gold figure holding the logo's mountain up over its head, in inked
+ *  comic style (flat gold, a light and a dark side, black ink lines), on a black two-tier base
+ *  with white glints. The brand's own award, not any real one. */
+function statue() {
+  const ink = 'stroke="#15100a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const body = 'M90 516L86 470Q82 420 80 372Q78 330 83 300Q70 272 65 238Q63 222 76 216L92 210H108L124 216Q137 222 135 238Q130 272 117 300Q122 330 120 372Q118 420 114 470L110 516Z';
+  const arms = 'M74 224Q50 172 63 116L72 88M126 224Q150 172 137 116L128 88';
+  const peak = 'M34 92L64 54L80 66L102 30L122 54L138 44L166 92Z';
+  return `<g ${ink}>`
+    // the base: two black tiers and the gold plate the figure stands on
+    + '<path d="M22 598Q22 584 100 584Q178 584 178 598V620Q178 636 100 636Q22 636 22 620Z" fill="#141210"/>'
+    + '<path d="M42 542Q42 528 100 528Q158 528 158 542V588Q158 600 100 600Q42 600 42 588Z" fill="#1b1815"/>'
+    + '<path d="M56 520Q56 508 100 508Q144 508 144 520V532Q144 544 100 544Q56 544 56 532Z" fill="#e9a93a"/>'
+    + `<path d="${arms}" fill="none" stroke-width="27"/><path d="${body}" fill="#f0b240"/><ellipse cx="100" cy="186" rx="16" ry="20" fill="#f0b240"/>`
+    + `<path d="${peak}" fill="#f4bd4c"/></g>`
+    + `<path d="${arms}" fill="none" stroke="#f0b240" stroke-width="17" stroke-linecap="round"/>`
+    // light on the left, shade on the right, a few ink lines
+    + '<path d="M85 304Q80 340 84 380Q86 430 90 468L95 468Q91 420 91 372Q89 334 92 304ZM74 232Q73 262 84 292L90 289Q82 262 83 232Z" fill="#ffe08a"/>'
+    + '<path d="M113 306Q117 340 115 380Q113 428 109 468L105 468Q108 420 109 372Q110 336 107 306ZM126 232Q127 262 116 292L111 289Q119 262 117 232Z" fill="#c4861c"/>'
+    + '<ellipse cx="94" cy="180" rx="5" ry="8" fill="#ffe8a8"/><path d="M60 88L71 66L80 72ZM102 36L96 58L108 50Z" fill="#ffe08a"/>'
+    + '<path d="M88 254Q100 262 112 254M100 300V330M90 420Q94 426 92 434M110 420Q106 426 108 434M64 120L66 108M136 120L134 108" fill="none" stroke="#15100a" stroke-width="2.5" stroke-linecap="round"/>'
+    + '<path d="M126 548Q132 562 128 580M150 600Q156 610 152 624M60 604Q57 612 60 622" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>';
 }
 
 /** The drawings the world reuses (photographers, the palm) and the shared gradients, in one
  *  hidden SVG on the page. */
 export function sprite() {
   const symbols = (Object.keys(POSES) as (keyof typeof POSES)[]).map((k) => `<symbol id="lo-p${k}" viewBox="0 0 ${POSES[k].w} ${POSES[k].h}">${photographer(POSES[k])}</symbol>`).join('');
-  return `${symbols}<symbol id="lo-palm" viewBox="0 0 420 950">${palm()}</symbol><defs>
+  const press = (PRESS ?? []).map((g, i) => `<symbol id="lo-g${i}" viewBox="0 0 ${g.w} ${g.h}">${pressGroup(g)}</symbol><symbol id="lo-g${i}m" viewBox="0 0 ${g.w} ${g.h}"><g transform="matrix(-1 0 0 1 ${g.w} 0)">${pressGroup(g)}</g></symbol>`).join('');
+  return `${symbols}${press}<symbol id="lo-palm" viewBox="0 0 420 950">${palm()}</symbol><symbol id="lo-statue" viewBox="0 0 200 640">${statue()}</symbol><defs>
+<radialGradient id="lo-lens" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#d8d8d8"/><stop offset=".28" stop-color="#7a7a7a"/><stop offset=".7" stop-color="#252525"/><stop offset="1" stop-color="#050505"/></radialGradient>
 <linearGradient id="lo-fo" x1="0" y1="0" x2="46" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#45050f"/><stop offset=".35" stop-color="#ad162c"/><stop offset=".5" stop-color="#d0283e"/><stop offset=".72" stop-color="#860d1d"/><stop offset="1" stop-color="#45050f"/></linearGradient>
 <linearGradient id="lo-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
 <linearGradient id="lo-gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e29a"/><stop offset=".5" stop-color="#d4a443"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
-<linearGradient id="lo-pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26080e"/><stop offset=".6" stop-color="#3f101a"/><stop offset="1" stop-color="#20070c"/></linearGradient>
-<linearGradient id="lo-velv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c1020"/><stop offset=".25" stop-color="#560a15"/><stop offset="1" stop-color="#2a040a"/></linearGradient>
+<linearGradient id="lo-pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a84a60"/><stop offset=".6" stop-color="#c25c71"/><stop offset="1" stop-color="#8a3a4f"/></linearGradient>
+<linearGradient id="lo-velv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a9c"/><stop offset=".25" stop-color="#1d6f73"/><stop offset="1" stop-color="#0c3a3e"/></linearGradient>
 <linearGradient id="lo-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7c0" stop-opacity=".04"/></linearGradient>
 </defs>`;
 }
 
-/** A row of the crowd behind the press: full-height adults on the same floor, a few phones up. */
+/** A row of the crowd behind the press: full-height adults on the same floor, in coats, jackets
+ *  and dresses, hair of every kind, arms down or a phone held up. */
 function crowd(r: Rand) {
+  const hairs: Hair[] = ['short', 'long', 'bun', 'pony', 'curls', 'cap', 'spiky', 'long', 'beanie', 'short'];
   let s = '', ph = '';
   for (let i = 0; i < 8; i++) {
-    const x = Math.round(24 + i * 54 + r() * 12), k = 0.92 + r() * 0.14, hr = Math.round(18 * k);
-    const top = Math.round(330 - (268 + r() * 34)), hy = top + hr, sy = hy + hr + 9, w = Math.round(31 * k);
-    s += `<circle cx="${x}" cy="${hy}" r="${hr}"/><rect x="${x - 7}" y="${hy + hr - 4}" width="14" height="14"/>`;
-    s += `<path d="M${x - w} ${sy + 16}Q${x - w - 2} ${sy} ${x - 14} ${sy - 2}L${x + 14} ${sy - 2}Q${x + w + 2} ${sy} ${x + w} ${sy + 16}L${x + w - 4} ${sy + 118}L${x + 19} 330L${x - 19} 330L${x - w + 4} ${sy + 118}Z"/>`;
-    if (r() < 0.38) {
-      const side = r() < 0.5 ? -1 : 1, px = x + side * 16, py = Math.round(top - 26 - r() * 18);
-      s += `<path d="M${x + side * 22} ${sy + 8}L${px} ${py + 20}" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>`;
-      ph += `<rect x="${px - 11}" y="${py - 13}" width="22" height="32" rx="4" fill="#dfeaff" opacity=".2"/><rect x="${px - 6}" y="${py - 8}" width="12" height="21" rx="2" fill="#eaf2ff"/>`;
+    const x = 24 + i * 54 + r() * 12, k = 0.9 + r() * 0.16, side = r() < 0.5 ? -1 : 1;
+    const top = 330 - (262 + r() * 36), hy = top + 18 * k, nk = hy + 30 * k, sw = (60 + r() * 12) * k;
+    const coat = r() < 0.35, bot = coat ? 330 - 70 - r() * 40 : nk + 112 * k;
+    s += head(x, hy, k, hairs[Math.floor(r() * hairs.length)], side) + jacket(x, nk, sw, sw * 0.9, coat ? sw * 0.98 : sw * 0.9, bot, !coat);
+    // legs to the floor
+    for (const sx of [-1, 1]) s += tube([x + sx * 11 * k, bot - 10], [x + sx * 12 * k, bot + (330 - bot) * 0.5], [x + sx * 13 * k, 334], 26 * k, 22 * k, 20 * k, 1, false);
+    // arms: down at the sides, or one up with a phone
+    const up = r() < 0.38;
+    for (const sx of [-1, 1]) {
+      const shx = x + sx * (sw / 2 - 6), shy = nk + 12;
+      if (up && sx === side) {
+        const px = x + sx * 20, py = top - 30 - r() * 16;
+        s += tube([shx, shy], [shx + sx * 12, shy - 40], [px, py + 26], 21 * k, 18 * k, 14 * k, 1.5) + fist([px, py + 26], [px, py], 13 * k);
+        ph += `<rect x="${f1(px - 11)}" y="${f1(py - 13)}" width="22" height="32" rx="4" fill="#fff2f4" opacity=".22"/><rect x="${f1(px - 6)}" y="${f1(py - 8)}" width="12" height="21" rx="2" fill="#fff6f0"/>`;
+      } else {
+        s += tube([shx, shy], [shx + sx * 6, shy + 52 * k], [shx + sx * 2, shy + 98 * k], 21 * k, 18 * k, 14 * k, 1.5) + fist([shx + sx * 2, shy + 98 * k], [shx + sx * 2, shy + 130 * k], 13 * k);
+      }
     }
   }
-  return `<svg viewBox="0 0 440 330"><g stroke="rgba(255,206,150,.1)" stroke-width="3">${s}</g>${s}${ph}</svg>`;
+  return `<svg viewBox="0 0 440 330">${s}${ph}</svg>`;
 }
 
 /** A row of theater seats seen from behind, most of them taken. */
@@ -199,7 +398,7 @@ function seats(r: Rand, wb: number) {
     b += `<path d="M${f1(x0)} 260V110Q${f1(x0)} 92 ${f1(x0 + 16)} 92H${f1(x1 - 16)}Q${f1(x1)} 92 ${f1(x1)} 110V260Z"/>`;
     e += `M${f1(x0)} 112Q${f1(x0)} 93 ${f1(x0 + 16)} 93H${f1(x1 - 16)}Q${f1(x1)} 93 ${f1(x1)} 112`;
   }
-  return `<svg viewBox="0 0 ${f1(wb)} 260"><g fill="#0c090e" stroke="rgba(255,206,160,.2)" stroke-width="2.5">${a}</g>${ph}<g fill="url(#lo-velv)">${b}</g><path d="${e}" fill="none" stroke="rgba(255,160,140,.38)" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 ${f1(wb)} 260"><g fill="#120a10">${a}</g>${ph}<g fill="url(#lo-velv)">${b}</g><path d="${e}" fill="none" stroke="rgba(190,245,240,.45)" stroke-width="2"/></svg>`;
 }
 
 /** A chandelier: two gold rings, strings of crystals, candle bulbs. */
@@ -232,7 +431,7 @@ function arch(w: number, hh: number, o: number) {
   const outer = `M${o - 36} ${hh}V${as - 10}Q${o - 36} ${at - 36} ${f1(w / 2)} ${at - 36}Q${f1(w - o + 36)} ${at - 36} ${f1(w - o + 36)} ${as - 10}V${hh}`;
   let p = `<svg viewBox="0 0 ${f1(w)} ${hh}"><path fill="url(#lo-pr)" fill-rule="evenodd" d="M0 0H${f1(w)}V${hh}H0Z${inner}Z"/>`;
   for (const x of [o - 120, w - o + 50]) {
-    p += `<rect x="${f1(x)}" y="${as + 10}" width="70" height="${hh - as - 10}" fill="#4a1320"/><rect x="${f1(x - 6)}" y="${as}" width="82" height="16" fill="#d9ad4f"/><rect x="${f1(x - 6)}" y="${hh - 20}" width="82" height="20" fill="#b88a2c"/><path d="M${f1(x + 12)} ${as + 30}V${hh - 30}M${f1(x + 35)} ${as + 30}V${hh - 30}M${f1(x + 58)} ${as + 30}V${hh - 30}" stroke="rgba(214,172,84,.45)" stroke-width="3"/>`;
+    p += `<rect x="${f1(x)}" y="${as + 10}" width="70" height="${hh - as - 10}" fill="#1d6a70"/><rect x="${f1(x - 6)}" y="${as}" width="82" height="16" fill="#d9ad4f"/><rect x="${f1(x - 6)}" y="${hh - 20}" width="82" height="20" fill="#b88a2c"/><path d="M${f1(x + 12)} ${as + 30}V${hh - 30}M${f1(x + 35)} ${as + 30}V${hh - 30}M${f1(x + 58)} ${as + 30}V${hh - 30}" stroke="rgba(214,172,84,.45)" stroke-width="3"/>`;
   }
   p += `<path d="${outer}" fill="none" stroke="#c99a3c" stroke-width="4"/><path d="${inner}" fill="none" stroke="#5a3d0e" stroke-width="34"/><path d="${inner}" fill="none" stroke="url(#lo-gd)" stroke-width="24"/><path d="${inner}" fill="none" stroke="#fff1bd" stroke-opacity=".5" stroke-width="2" transform="translate(0 -6)"/>`;
   return p + `<path d="M${f1(w / 2 - 40)} ${at - 30}h80l-14 44h-52z" fill="#d9ad4f"/></svg>`;
@@ -320,12 +519,12 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   h += fl('carpet', -170, 170, 400, DZ, H - 0.5);
   h += fl('spill', -420, 420, DZ + 1150, DZ, H - 1);
   for (const [x, z, ph, m] of [[-760, -150, 840, 0], [760, -150, 840, 1], [-1000, -1300, 1000, 0], [1080, -1700, 1000, 1], [-950, -2600, 1000, 0], [1180, -3000, 1050, 1], [-1520, -3520, 1000, 0], [1560, -3520, 1000, 1]]) {
-    h += bb('palm' + (m ? ' r' : ''), x, H, z, (ph * 420) / 950, ph, '<svg viewBox="0 0 420 950"><use href="#lo-palm"/></svg>', `--f:${haze(P - z, [2, 4, 10], [16, 24, 50])}`);
+    h += bb('palm' + (m ? ' r' : ''), x, H, z, (ph * 420) / 950, ph, '<svg viewBox="0 0 420 950"><use href="#lo-palm"/></svg>', `--f:${haze(P - z, [10, 30, 34], [58, 52, 66])}`);
   }
   for (const sx of [-1, 1]) {
     for (let k = 0; k < 6; k++) {
       const z = -480 - k * 520 + (sx > 0 ? 240 : 0) + (r() * 80 - 40);
-      h += bb('crowd', sx * (475 + r() * 60), H, z, 440, 330, crowd(r), `--f:${haze(P - z, [6, 9, 18])}`);
+      h += bb('crowd', sx * (475 + r() * 60), H, z, 440, 330, crowd(r), `--f:${haze(P - z, [16, 10, 16], [70, 38, 58])}`);
     }
   }
   const zs: number[] = [];
@@ -333,9 +532,22 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   const paps: World['paps'] = [];
   for (const sx of [-1, 1]) {
     // the front row at the rope, the back row shooting over their heads
-    for (let k = 0; k < 17; k++) {
+    if (PRESS) {
+      // the licensed press: a group of three per spot, the two groups taking turns, every other
+      // one mirrored, so no two neighbours look alike; one flash entry per photographer
+      for (let k = 0; k < 9; k++) {
+        const back = k >= 5, n = back ? k - 5 : k, gi = (k + (sx > 0 ? 1 : 0)) % PRESS.length, mir = (n + (back ? 1 : 0) + (sx > 0 ? 1 : 0)) % 2 === 1;
+        const G = PRESS[gi], g = PX * (0.94 + r() * 0.12);
+        const z = back ? -420 - n * 830 + (sx > 0 ? 300 : 0) + (r() * 120 - 60) : -180 - n * 700 + (sx > 0 ? 330 : 0) + (r() * 100 - 50);
+        const x = sx * (back ? 345 + r() * 40 : 262 + r() * 18), u = `<use href="#lo-g${gi}${mir ? 'm' : ''}"/>`;
+        const fl = G.flashes.map((f) => `<b class="fl" style="left:${f1(((mir ? G.w - f.cx : f.cx) / G.w) * 100)}%;top:${f1((f.cy / G.h) * 100)}%"><i></i></b>`).join('');
+        h += bb('pap', x, H, z, G.w * g, G.h * g, `<svg viewBox="0 0 ${G.w} ${G.h}">${u}</svg><svg class="lit" viewBox="0 0 ${G.w} ${G.h}">${u}</svg>${fl}`, `--f:${haze(P - z)}`);
+        for (let j = 0; j < G.flashes.length; j++) paps.push({ x, z });
+      }
+    } else for (let k = 0; k < 17; k++) {
       const back = k >= 9, n = back ? k - 9 : k;
-      const key = back ? (r() < 0.55 ? 'C' : r() < 0.5 ? 'D' : 'A') : (n + (sx > 0 ? 1 : 0)) % 2 ? 'B' : r() < 0.4 ? 'D' : 'A';
+      const pick = (ks: (keyof typeof POSES)[]) => ks[Math.floor(r() * ks.length)];
+      const key = back ? pick(['C', 'E', 'C', 'A', 'D', 'E']) : (n + (sx > 0 ? 1 : 0)) % 2 ? 'B' : pick(['A', 'D', 'E']);
       const p = POSES[key], g = 0.92 + r() * 0.16;
       const z = back ? -340 - n * 410 + (sx > 0 ? 150 : 0) + (r() * 90 - 45) : -150 - n * 390 + (sx > 0 ? 190 : 0) + (r() * 80 - 40);
       const x = sx * (back ? 322 + r() * 70 : 238 + (n % 2) * 26 + r() * 14), u = `<use href="#lo-p${key}"/>`;
@@ -413,6 +625,8 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   h += bb('fac wl', -(FW + cw) / 2, H, DZ, FW - cw, 780);
   h += bb('fac wr', (FW + cw) / 2, H, DZ, FW - cw, 780);
   h += bb('dframe', 0, H, DZ + 2, 344, 522);
+  // the trophies: a giant one each side of the doors, on the pavement in front of the building
+  for (const sx of [-1, 1]) h += bb('statue', sx * 500, H, DZ + 150, 220, 704, '<svg viewBox="0 0 200 640"><use href="#lo-statue"/></svg>');
   h += bb('sconce', -238, -40, DZ + 6, 70, 160);
   h += bb('sconce', 238, -40, DZ + 6, 70, 160);
   h += `<div class="leaf l" style="transform:translate3d(-150px,-240px,${DZ}px)"></div><div class="leaf r" style="transform:translate3d(0px,-240px,${DZ}px)"></div>`;

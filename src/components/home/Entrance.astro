@@ -20,13 +20,13 @@ import { city, hills, sign, sparks, sprite } from '../../scripts/entrance/scene'
 
 const land = hills();
 const clouds = [
-  { left: '-6%', top: 150, w: 720, h: 46, c: '255,190,200' },
-  { left: '48%', top: 128, w: 820, h: 38, c: '255,205,170' },
-  { left: '18%', top: 96, w: 560, h: 30, c: '190,200,255' },
+  { left: '-6%', top: 150, w: 720, h: 46, c: '255,240,232' },
+  { left: '48%', top: 128, w: 820, h: 38, c: '255,232,220' },
+  { left: '18%', top: 96, w: 560, h: 30, c: '255,248,240' },
 ];
 const beams = [
-  [20, -30, 10, '215,228,255'], [33, 15, 12, '255,222,248'], [45, -13, 9, '225,235,255'],
-  [56, 21, 11, '255,240,215'], [68, -18, 13, '240,225,255'], [81, 28, 10.5, '215,228,255'],
+  [20, -30, 10, '255,250,240'], [33, 15, 12, '255,240,232'], [45, -13, 9, '255,252,244'],
+  [56, 21, 11, '255,244,220'], [68, -18, 13, '255,246,240'], [81, 28, 10.5, '255,250,240'],
 ];
 const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q770 28 833 34Q930 42 1000 48';
 ---
@@ -63,11 +63,11 @@ const RIDGE = 'M0 150Q40 132 62 124Q150 120 186 63L280 89L479 27L571 46L709 16Q7
       </div>
       <div class="glow"></div>
       <svg class="hills" viewBox="0 0 1000 310" preserveAspectRatio="none">
-        <defs><linearGradient id="lo-hn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1130" /><stop offset=".5" stop-color="#070b1f" /><stop offset="1" stop-color="#05070f" /></linearGradient></defs>
-        <path fill="#1b2b5c" d="M0 310L0 118C120 92 200 108 300 78S480 58 560 72 760 48 860 68 960 58 1000 66L1000 310Z" />
+        <defs><linearGradient id="lo-hn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e4288" /><stop offset=".5" stop-color="#45306a" /><stop offset="1" stop-color="#362555" /></linearGradient></defs>
+        <path fill="#9a78b4" d="M0 310L0 118C120 92 200 108 300 78S480 58 560 72 760 48 860 68 960 58 1000 66L1000 310Z" />
         <path fill="url(#lo-hn)" d={`${RIDGE.replace('M0 150', 'M0 310L0 150')}L1000 310Z`} />
-        <g class="terrain" fill="none" stroke="rgba(140,160,220,.09)" stroke-width="1.2" vector-effect="non-scaling-stroke" set:html={land.terrain} />
-        <path fill="none" stroke="rgba(255,214,160,.45)" stroke-width="1.5" vector-effect="non-scaling-stroke" d={RIDGE} />
+        <g class="terrain" fill="none" stroke="rgba(255,215,235,.14)" stroke-width="1.2" vector-effect="non-scaling-stroke" set:html={land.terrain} />
+        <path fill="none" stroke="rgba(255,236,210,.75)" stroke-width="1.5" vector-effect="non-scaling-stroke" d={RIDGE} />
         <g class="homes" set:html={land.homes} />
       </svg>
       <div class="signglow"></div>
