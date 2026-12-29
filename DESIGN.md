@@ -90,7 +90,7 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 - The entrance uses the mid-century palette: a plum-to-coral-to-peach sky (`dusk`, `coral`,
   `peach`), teal for the building and the seats (`teal`), cream highlights (`cream`), gold (posts,
   frames, the arch, the trophies, the song's disc) and reds (carpet, ropes, curtains). People are
-  black silhouettes that fade to plum with distance. The guest-list ribbon on the wall is the one place the shop borrows them: red
+  black silhouettes that fade to plum with distance. The guest-list ribbon (home and product pages) is the one place the shop borrows them: red
   velvet with gold edges. Light is warm: flashes are a cool white, everything else leans gold.
 
 ## Typography

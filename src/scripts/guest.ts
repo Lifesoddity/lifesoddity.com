@@ -1,7 +1,8 @@
-// The guest list: a ribbon across the screen's bottom-right corner (components/home/Wall.astro) opens a
-// card asking for an email, for first word on every drop (components/home/GuestList.astro). It
+// The guest list: a ribbon across the screen's bottom-right corner (components/ui/GuestRibbon.astro,
+// on the home page and every product page) opens a card asking for an email, for first word on
+// every drop (components/ui/GuestList.astro). It
 // never opens by itself. A sign-up says so for a moment and closes; from then on the ribbon is gone
-// in this browser (localStorage "lo-listed": the inline script in Wall.astro reads it before the
+// in this browser (localStorage "lo-listed": the inline script in GuestRibbon.astro reads it before the
 // first paint, so the ribbon never flashes).
 //
 // The email goes to the store's Shopify customer list, subscribed to its email marketing, so every

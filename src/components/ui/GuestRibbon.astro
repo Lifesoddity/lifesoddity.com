@@ -1,0 +1,58 @@
+---
+// The guest list's ribbon: red velvet with gold edges across the screen's bottom-right corner, on
+// the home page (inside the wall, Wall.astro) and on every product page. It opens the card
+// (GuestList.astro, scripts/guest.ts). Fixed to the corner, so both its ends are cut by real edges.
+// It shows only with script, and is gone once this browser is on the list: the inline script
+// decides before the first paint, so it never flashes.
+import { guest } from '../../content/copy/common';
+---
+
+<script is:inline>
+  (() => {
+    const d = document.documentElement;
+    let listed = false;
+    try { listed = localStorage.getItem('lo-listed') === '1'; } catch {}
+    if (!listed) d.classList.add('guest');
+  })();
+</script>
+
+<div class="corner"><button class="ribbon" type="button" data-guest-open aria-haspopup="dialog">{guest.ribbon}</button></div>
+
+<style>
+  /* red velvet with gold edges, like the ropes on the carpet, across the screen's
+     bottom-right corner at 45 degrees. Its middle runs 60px (76px from 700px) from the corner,
+     along the diagonal. Under the masthead (5) and anything opened over the page. */
+  .corner { display: none; position: fixed; right: 0; bottom: 0; z-index: 4; width: 120px; height: 120px; overflow: hidden; pointer-events: none; }
+  :global(html.guest) .corner { display: block; }
+  .ribbon {
+    --d: 60px; --w: 180px; --h: 30px;
+    position: absolute;
+    bottom: calc(var(--d) * .7071 - var(--h) / 2);
+    right: calc(var(--d) * .7071 - var(--w) / 2);
+    width: var(--w);
+    height: var(--h);
+    transform: rotate(-45deg);
+    padding-left: .2em;
+    font: 400 12px/1 var(--display);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #fff4cf;
+    background: linear-gradient(#c62a35, #a3121d 55%, #7f0c16);
+    border-block: 2px solid #d7a948;
+    box-shadow: 0 0 0 1px rgba(111, 78, 18, .5), 0 -2px 10px rgba(0, 0, 0, .22);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+    pointer-events: auto;
+    transition: filter .2s;
+  }
+  .ribbon:hover { filter: brightness(1.12); }
+  .ribbon:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* the footer's last link, on the right from 700px, keeps clear of the ribbon */
+  @media (min-width: 700px) {
+    :global(html.guest .foot) { padding-right: calc(var(--pad) + 96px); }
+    .corner { width: 150px; height: 150px; }
+    .ribbon { --d: 76px; --w: 220px; --h: 35px; font-size: 15px; letter-spacing: .22em; padding-left: .22em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon { transition: none; }
+  }
+</style>

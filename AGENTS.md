@@ -43,7 +43,7 @@ newer Node than the owner's machine has.
 | Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
 | The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/scripts/entrance/tune.ts` (the soundtrack), `src/styles/entrance.css` (its looks). |
 | The soundtrack | The song is `soundtrack` in `src/content/site.ts` (its Spotify link, title and artist): change it there. |
-| The guest list | The ribbon across the screen's bottom-right corner (`src/components/home/Wall.astro`) opens the card (`src/components/home/GuestList.astro`, `src/scripts/guest.ts`), its words in `src/content/copy/common.ts` (`guest`). Where the emails go: `netlify/functions/guestlist.mts` (README, The guest list). |
+| The guest list | The ribbon across the screen's bottom-right corner (`src/components/ui/GuestRibbon.astro`, on the home page inside the wall and on every product page) opens the card (`src/components/ui/GuestList.astro`, `src/scripts/guest.ts`), its words in `src/content/copy/common.ts` (`guest`). Where the emails go: `netlify/functions/guestlist.mts` (README, The guest list). |
 | Reading Shopify | `src/lib/shopify.ts`. It uses the Storefront API when `SHOPIFY_STOREFRONT_TOKEN` is set, otherwise the store's public product pages, and falls back to `src/data/products.snapshot.json` if Shopify cannot be reached. |
 | Headers, redirects, build settings | `netlify.toml`. |
 
@@ -62,11 +62,12 @@ newer Node than the owner's machine has.
   wall's first screen exactly one screen tall.
 - `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames (without the music).
 - The guest list never interrupts: a red ribbon fixed across the screen's bottom-right corner opens
-  a card asking for an email (`GuestList.astro`, `scripts/guest.ts`). It sits in the wall's markup,
-  so the stand's display shows it too, fixed to the display's corner (the display is transformed).
+  a card asking for an email (`GuestRibbon.astro`, `GuestList.astro`, `scripts/guest.ts`). It is on
+  the home page and every product page. On the home page it sits in the wall's markup, so the
+  stand's display shows it too, fixed to the display's corner (the display is transformed).
   Both its ends are cut by real edges; a ribbon cut by the masthead's bottom looked chopped off.
   The song's disc leaves the walk's bottom-right corner at 6.8 s, before the ribbon gets there. It shows only with script and is gone once someone has signed up
-  in that browser (localStorage `lo-listed`, read by an inline script in `Wall.astro` before the
+  in that browser (localStorage `lo-listed`, read by an inline script in `GuestRibbon.astro` before the
   first paint). The email goes to `/api/guestlist`, a Netlify server function that adds it to the
   Shopify customers, subscribed and tagged "guest list", with a private app's key held in
   Netlify's environment variables. The offer on the card is first word on drops; change it only

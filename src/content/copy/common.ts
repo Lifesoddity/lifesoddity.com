@@ -28,11 +28,11 @@ export const entrance = {
   again: 'Watch the entrance',
 };
 
-/** The guest list: the ribbon on the wall's corner opens a card asking for an email
- *  (components/home/GuestList.astro, scripts/guest.ts). The offer is first word on drops, nothing
+/** The guest list: the ribbon in the screen's corner opens a card asking for an email
+ *  (components/ui/GuestRibbon.astro, components/ui/GuestList.astro, scripts/guest.ts). The offer is first word on drops, nothing
  *  more, until the owner decides otherwise. */
 export const guest = {
-  /** On the ribbon across the wall's corner. */
+  /** On the ribbon across the screen's corner. */
   ribbon: 'Guest list',
   title: 'Guest list',
   line: 'First word on every drop.',

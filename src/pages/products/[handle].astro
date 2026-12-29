@@ -5,6 +5,8 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../components/layout/Base.astro';
 import BuyBox from '../../components/ui/BuyBox.astro';
+import GuestRibbon from '../../components/ui/GuestRibbon.astro';
+import GuestList from '../../components/ui/GuestList.astro';
 import { getPieces, type Piece } from '../../lib/pieces';
 import { formatPrice } from '../../lib/money';
 import { shopifyImage, shopifySrcset } from '../../lib/shopify';
@@ -38,6 +40,7 @@ const sizes = '(min-width: 900px) 58vw, 100vw';
   price={{ amount: (product.price / 100).toFixed(2), currency: product.currency }}
   ld={[productGroupLd(product), breadcrumbLd([{ name: 'Home', path: '/' }, { name: product.title, path: `/products/${product.handle}/` }])]}
 >
+  <GuestRibbon />
   <article class="pp">
     <div class="pp-photos" tabindex="0" aria-label={product.title}>
       {piece.photos.map((ph, i) => (
@@ -62,6 +65,7 @@ const sizes = '(min-width: 900px) 58vw, 100vw';
       <a class="pp-back" href="/">{copy.back}</a>
     </div>
   </article>
+  <GuestList />
 </Base>
 
 <style>
