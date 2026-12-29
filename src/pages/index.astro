@@ -1,8 +1,10 @@
 ---
-// Home: the entrance (once per visit), then the wall of every piece.
+// Home: the entrance (once per visit), then the wall of every piece, and the guest list card its
+// corner ribbon opens.
 import Base from '../components/layout/Base.astro';
 import Entrance from '../components/home/Entrance.astro';
 import Wall from '../components/home/Wall.astro';
+import GuestList from '../components/home/GuestList.astro';
 import { getPieces } from '../lib/pieces';
 import { home, wall } from '../content/copy/common';
 import { organizationLd } from '../lib/seo';
@@ -14,4 +16,5 @@ const pieces = await getPieces();
   <Entrance slot="intro" />
   <h1 class="vh">{wall.title}</h1>
   <Wall pieces={pieces} />
+  <GuestList />
 </Base>

@@ -1,22 +1,23 @@
-// The entrance's behaviour: build the 3D world for this screen, keep the press flashing while it
-// waits, and on ENTER walk the carpet, through the doors, down the aisle, up onto the stage and
-// into the merch stand's display, which is the page's own first screen. Then it hands the page over.
+// The entrance's behaviour: build the 3D world for this screen, keep the press flashing for a
+// moment, then walk the carpet by itself, no tap needed: through the doors, down the aisle, up onto
+// the stage and into the merch stand's display, which is the page's own first screen. Then it hands
+// the page over. The song waits for a tap on its disc in the corner (tune.ts).
 //
 // Every motion is a Web Animation on transform or opacity, filled both ways, so any moment can be
 // held for checking: /?entrance&t=4.6 holds the walk at 4.6 seconds.
-//
-// At the doors, before they open, the walk pauses for the guest list (guest.ts), once per visit and
-// never for someone already on it: every running animation is held, and goes on where it stopped.
 //
 // Smoothness: what cannot be seen is not drawn. The theater stays hidden behind the closed doors
 // until they open, the street and the sky stop being drawn once the camera is past the doors, and
 // the photographers' flashes are fired as the walk reaches them, never all set up at once.
 
 import { BH, BY, BZ, DZ, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
-import { initGuest, wanted } from './guest';
 import { initTune } from './tune';
 
 const KEY = 'lo-entered';
+/** The opening frame is held at least this long, the press flashing, before the walk starts. */
+const HOLD = 1300;
+/** After that, the walk waits for the page to finish loading at most this long. */
+const CAP = 1500;
 
 export function initEntrance() {
   const root = document.documentElement;
@@ -26,7 +27,7 @@ export function initEntrance() {
 
   const q = <T extends Element = HTMLElement>(s: string) => intro.querySelector<T>(s)!;
   const world = q('.world'), lift = q('.lift'), sky = q('.sky'), sf = q('.sf');
-  const enter = q<HTMLButtonElement>('#lo-enter'), skip = q<HTMLButtonElement>('#lo-skip');
+  const skip = q<HTMLButtonElement>('#lo-skip');
   const merch = intro.dataset.merch ?? '';
   let paps: { x: number; z: number }[] = [], flashes: HTMLElement[] = [], lits: Element[] = [];
   let playing = false, over = false, idleT = 0, rz = 0, raf = 0;
@@ -121,27 +122,29 @@ export function initEntrance() {
     idleT = window.setTimeout(idle, 180 + Math.random() * 380);
   }
 
-  let restep = () => {}, leaving = false;
-  /** The doors: hold the walk for the guest list, then go on in. */
-  function atDoor() {
-    if (!guest || over || leaving) return;
-    const held = intro.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
-    held.forEach((a) => a.pause());
-    cancelAnimationFrame(raf);
-    guest.ask().then(() => {
-      if (over || leaving) return;
-      held.forEach((a) => a.play());
-      restep();
-      skip.focus({ preventScroll: true });
+  // The walk starts by itself, once the opening frame has been seen for a moment (HOLD), the type
+  // is in and the page has finished loading (its photos, the music's player), or CAP after that at
+  // the latest, so it never competes with the page for the first second. A page opened in a
+  // background tab waits until it is looked at: the walk would otherwise run unseen.
+  async function ready() {
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const loaded = () => document.readyState === 'complete' ? Promise.resolve() : new Promise<void>((r) => addEventListener('load', () => r(), { once: true }));
+    const seen = () => document.visibilityState === 'visible' ? Promise.resolve() : new Promise<void>((r) => {
+      const on = () => { if (document.visibilityState === 'visible') { removeEventListener('visibilitychange', on); r(); } };
+      addEventListener('visibilitychange', on);
     });
+    await Promise.all([document.fonts?.ready, wait(HOLD)]);
+    await Promise.race([loaded(), wait(CAP)]);
+    await seen();
+    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
   }
+
   function play() {
     if (playing || over) return;
     playing = true;
-    tune?.start();
+    tune?.walk();
     clearTimeout(idleT);
     intro.classList.add('on');
-    skip.focus({ preventScroll: true });
     const o = (duration: number, delay = 0, easing = 'linear'): KeyframeAnimationOptions => ({ duration, delay, easing, fill: 'both' });
     // the walk: up the carpet, a pause while the doors open, then down the aisle to the stand
     const walk = world.animate(walkFrames(), o(WALK * 1000));
@@ -170,6 +173,9 @@ export function initEntrance() {
     q('.vig').animate([{ opacity: 1 }, { opacity: 0 }], o(700, 7900));
     q('.grain').animate([{ opacity: 0.07 }, { opacity: 0 }], o(700, 7900));
     skip.animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
+    q('.sound').animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
+    // the song's disc leaves the corner with them, to come back in the masthead
+    intro.animate([], o(1, 8000)).onfinish = () => tune?.away();
     sky.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], o(5000, 0, 'ease-in'));
     // the press: each photographer fires two to four times while they are in range
     const r = seed(11), shots: { t: number; i: number; a: number }[] = [];
@@ -196,14 +202,10 @@ export function initEntrance() {
       }
       if (next < shots.length && walk.playState === 'running') raf = requestAnimationFrame(step);
     };
-    restep = () => { raf = requestAnimationFrame(step); };
-    restep();
+    raf = requestAnimationFrame(step);
     intro.animate([{ opacity: 1 }, { opacity: 0 }], o(600, 8750)).onfinish = done;
-    // the song's place in the masthead arrives with the page, as the entrance fades (timed by an
-    // animation, not a timer, so it waits with the walk at the doors)
+    // the song's place in the masthead arrives with the page, as the entrance fades
     intro.animate([], o(1, 8750)).onfinish = () => tune?.dock();
-    // the doors: the camera has all but stopped, and they open at 3.4 s
-    if (guest) intro.animate([], o(1, 3150)).onfinish = atDoor;
   }
 
   // the page is handed over: it can scroll, be reached and be tabbed through
@@ -229,21 +231,18 @@ export function initEntrance() {
   function leave() {
     if (over) return;
     clearTimeout(idleT);
-    leaving = true;
-    guest?.close();
     intro.getAnimations().forEach((a) => a.cancel());
     intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = done;
     tune?.dock();
   }
 
   const onResize = () => {
-    // a phone's keyboard for the guest list may resize the window: the scene holds still
-    if (guest?.open) return;
     fit();
     placePanel();
     if (!playing) {
       clearTimeout(rz);
-      rz = window.setTimeout(build, 150);
+      // the walk may have started meanwhile (it starts by itself): then the world stays as built
+      rz = window.setTimeout(() => { if (!playing) build(); }, 150);
     }
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
@@ -251,15 +250,11 @@ export function initEntrance() {
   const T = new URLSearchParams(location.search).get('t');
   fit();
   build();
-  // the soundtrack: a tap on Spotify's button on the ENTER disc is a tap on ENTER
-  const tune = T === null ? initTune(play) : null;
-  // the guest list at the doors (not while checking frames)
-  const guest = T === null && wanted() ? initGuest() : null;
-  enter.addEventListener('click', play);
+  // the soundtrack: it loads now, and plays on a tap on its disc during the walk
+  const tune = T === null ? initTune() : null;
   skip.addEventListener('click', leave);
   addEventListener('resize', onResize);
   addEventListener('keydown', onKey);
-  enter.focus({ preventScroll: true });
 
   // for checking frames: /?entrance&t=seconds holds the walk there (and leaves the music out)
   if (T !== null && !Number.isNaN(Number(T))) {
@@ -268,5 +263,6 @@ export function initEntrance() {
     cancelAnimationFrame(raf);
   } else {
     idle();
+    ready().then(play);
   }
 }

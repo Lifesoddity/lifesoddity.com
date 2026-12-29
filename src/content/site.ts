@@ -27,8 +27,8 @@ export const contact = {
   href: 'https://ig.me/m/lifesoddity',
 };
 
-/** The entrance's soundtrack: it starts with the tap on ENTER (scripts/entrance/tune.ts). The
- *  album release (After Hours), which Spotify does not mark explicit. Change the song here: its
+/** The entrance's soundtrack: it plays on a tap on its disc, in the corner during the walk and in
+ *  the masthead after it (scripts/entrance/tune.ts). The album release (After Hours), which Spotify does not mark explicit. Change the song here: its
  *  Spotify link, title and artist; prefer a version Spotify does not mark explicit. */
 export const soundtrack = {
   title: 'Blinding Lights',

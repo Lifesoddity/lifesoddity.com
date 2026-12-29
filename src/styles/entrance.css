@@ -106,54 +106,41 @@ html.intro #intro{display:block}
 #intro .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 #intro .sf{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #intro .ui{position:absolute;inset:0;color:#fff;pointer-events:none}
-#intro .start{position:absolute;left:16px;right:16px;bottom:max(6vh,28px);display:grid;justify-items:center;gap:14px;text-align:center;pointer-events:auto;transition:opacity .5s,transform .5s}
-#intro .start p{margin:0;font-size:15px;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.7)}
-#intro #lo-enter{text-transform:uppercase;min-height:56px;padding:12px 46px 9px;font:400 30px/1 var(--display);letter-spacing:.14em;color:#1b1305;background:linear-gradient(#fbe7a6,#d7a948 55%,#a87a22);border-radius:2px;box-shadow:0 0 0 1px #6f4e12,0 10px 40px rgba(255,190,90,.35)}
+/* the brand's call over the opening frame, until the walk starts by itself */
+#intro .start{position:absolute;left:16px;right:16px;bottom:max(7vh,32px);margin:0;text-align:center;font:400 clamp(22px,4.2vw,36px)/1.1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#fff4cf;text-shadow:0 0 10px rgba(255,214,140,.7),0 2px 14px rgba(0,0,0,.8);transition:opacity .5s,transform .5s}
 #intro #lo-skip{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:44px;padding:0 12px;font-size:13px;color:rgba(255,255,255,.8);pointer-events:auto;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-#intro #lo-enter:focus-visible,#intro #lo-skip:focus-visible{outline:2px solid #fff;outline-offset:4px}
-#intro.on .start{opacity:0;transform:translateY(14px);pointer-events:none}
-/* the guest list at the doors (guest.ts): a marquee card, high on the screen so a phone's keyboard
-   leaves it in view. 16px in the field, or an iPhone zooms in on it. */
-#intro .guest{position:absolute;left:50%;top:max(calc(env(safe-area-inset-top) + 64px),11vh);width:min(380px,calc(100% - 32px));display:grid;gap:12px;padding:24px 22px 14px;text-align:center;background:rgba(11,16,48,.94);border:3px solid #c99a3c;border-radius:4px;box-shadow:0 0 0 1px #6f4e12,0 0 0 7px rgba(11,16,48,.94),0 0 0 8px rgba(201,154,60,.55),0 24px 70px rgba(0,0,0,.6);pointer-events:auto;opacity:0;transform:translate(-50%,12px);transition:opacity .35s ease-out,transform .35s ease-out}
-#intro .guest.is-on{opacity:1;transform:translate(-50%,0)}
-#intro .guest[hidden]{display:none}
-#intro .guest h2{margin:0;font:400 34px/1 var(--display);letter-spacing:.2em;margin-right:-.2em;text-transform:uppercase;color:#fff4cf;text-shadow:0 0 10px rgba(255,214,140,.75)}
-#intro .guest p{margin:0;font-size:14px;color:rgba(255,255,255,.88)}
-#intro .guest input[type=email]{width:100%;min-height:50px;padding:0 14px;font:400 16px/1 var(--mono);color:#1b1305;background:#fffaf0;border:0;border-radius:2px}
-#intro .guest input[type=email]::placeholder{color:#8a7a5c}
-#intro .guest button[type=submit]{min-height:52px;font:400 22px/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#1b1305;background:linear-gradient(#fbe7a6,#d7a948 55%,#a87a22);border-radius:2px;box-shadow:0 0 0 1px #6f4e12}
-#intro .guest button[type=submit]:disabled{opacity:.6}
-#intro .guest .guest-later{justify-self:center;min-height:44px;padding:0 12px;font-size:13px;color:rgba(255,255,255,.75);text-decoration:underline;text-underline-offset:3px}
-#intro .guest :focus-visible{outline:2px solid #fff;outline-offset:3px}
-#intro .guest .guest-status{min-height:0;font-size:13px;color:#fff4cf}
-#intro .guest .guest-status:empty{display:none}
-#intro .guest .guest-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-#intro .guest.is-done input,#intro .guest.is-done button,#intro .guest.is-done>p:not(.guest-status){display:none}
-#intro .guest.is-done .guest-status{font:400 24px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;padding:6px 0 10px}
+#intro #lo-skip:focus-visible,#intro .sound-name:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#intro.on .start{transform:translateY(14px)}
+/* the song during the walk: its name, and the disc (tune.ts places Spotify's button under it). In
+   the right-hand corner, so on a phone the player hanging off the disc to its left stays on screen. */
+#intro .sound{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(26px,5vh,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .4s ease-out}
+#intro .sound[data-on="true"]{opacity:1;pointer-events:auto}
+#intro .sound-name{display:grid;justify-items:end;align-content:center;min-height:44px;font-size:13px;line-height:1.3;text-align:right;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+#intro .sound-name span{font-size:11px;color:rgba(255,255,255,.72)}
+#intro .sound-disc{width:34px;height:34px;border-radius:50%}
 @media (prefers-reduced-motion:reduce){#intro .beams i{animation:none}}
-/* the street fades in once it is built for this screen, with the button */
-#intro .stage,#intro .start{opacity:0;transition:opacity .5s}
+/* the street fades in once it is built for this screen, with the call; the call goes as the walk starts */
+#intro .stage{transition:opacity .5s}
+#intro .stage,#intro .start{opacity:0}
 #intro.built .stage,#intro.built .start{opacity:1}
-#intro.on .start{opacity:0}
+#intro.built.on .start{opacity:0}
 #intro .panel .mast{position:static}
 #intro .panel .bag,#intro .panel .skip{display:none}
 /* the soundtrack (scripts/entrance/tune.ts): a point placed by transform, Spotify's player hung off
    it so its play button sits on the point, cut down to that button (tune.ts), and our disc drawn
-   over it, letting the tap through to Spotify. On ENTER it is the button's own dark disc; in the
+   over it, letting the tap through to Spotify. In the corner of the walk it is a gold disc; in the
    masthead, black like the page. It stays when the entrance goes. */
-.tune{position:fixed;left:0;top:0;z-index:20;width:0;height:0}
+.tune{position:fixed;left:0;top:0;z-index:20;width:0;height:0;transition:opacity .4s ease-out}
 .tune-frame{position:absolute;width:320px;height:80px}
 .tune-frame iframe{display:block;width:320px;height:80px;border:0}
 .tune-face{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;pointer-events:none}
 .tune-face svg{width:16px;height:16px;fill:currentColor}
 .tune .i-pause,.tune[data-state="playing"] .i-play{display:none}
 .tune[data-state="playing"] .i-pause{display:block}
-.tune[data-mode="away"]{opacity:0;pointer-events:none}
+.tune[data-mode="wait"],.tune[data-mode="away"]{opacity:0;pointer-events:none}
 .tune-own{position:absolute;left:-17px;top:-17px;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .tune-own[hidden]{display:none}
 .tune-own:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.tune[data-mode="gate"] .tune-face{background:#1b1305;color:#fbe7a6}
+.tune[data-mode="walk"] .tune-face{background:linear-gradient(#fbe7a6,#d7a948 55%,#a87a22);color:#1b1305;box-shadow:0 0 0 1px #6f4e12,0 4px 18px rgba(255,190,90,.4)}
+.tune[data-mode="walk"] .tune-own:focus-visible{outline-color:#fff}
 .tune[data-mode="dock"] .tune-face{background:var(--ink);color:var(--paper)}
-#intro #lo-enter{display:inline-flex;align-items:center;gap:16px;padding-left:40px;padding-right:11px}
-#intro #lo-enter .disc{display:grid;place-items:center;width:34px;height:34px;margin-top:-3px;border-radius:50%;background:#1b1305;color:#fbe7a6}
-#intro #lo-enter .disc svg{width:16px;height:16px;fill:currentColor}

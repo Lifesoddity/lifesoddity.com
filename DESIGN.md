@@ -79,14 +79,16 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 
 - The shop uses ink on paper and one grey for what is secondary (`mute`), one hairline grey
   (`line`). No accent colour. A sold-out piece fades to 45% on the wall.
-- The entrance uses night blues, gold (posts, frames, the arch, ENTER) and reds (carpet, ropes,
-  velvet). Light is warm: flashes are a cool white, everything else leans gold.
+- The entrance uses night blues, gold (posts, frames, the arch, the song's disc) and reds (carpet,
+  ropes, velvet). The guest-list ribbon on the wall is the one place the shop borrows them: red
+  velvet with gold edges. Light is warm: flashes are a cool white, everything else leans gold.
 
 ## Typography
 
 - **IBM Plex Mono** for everything read in the shop: codes, names, prices, the bag, the buy box.
   Codes are the largest type in the shop, letter-spaced.
-- **Anton** only in the entrance: the hillside sign, ENTER, the MERCH sign. Always capitals.
+- **Anton** only in the entrance and what belongs to it: the hillside sign, the opening call, the
+  MERCH sign, the guest-list ribbon and card. Always capitals.
 - Weights 400 and 500 only.
 
 ## Layout
@@ -102,7 +104,8 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 
 - Drawn, not photographed: every element is a shape in code (`src/scripts/entrance/scene.ts`),
   placed in real CSS perspective. Seeded randomness, so every visit sees the same scene.
-- One tap on ENTER starts the 9-second walk; Skip and Escape leave at once.
+- The 9-second walk starts by itself after a short hold on the opening frame; Skip and Escape
+  leave at once. The song waits for a tap on the gold disc in the corner.
 - Its last frame is the page, pixel for pixel: the merch stand's display is a copy of the
   masthead and the wall.
 - Motion: transform and opacity only, Web Animations, no libraries.

@@ -43,14 +43,16 @@ newer Node than the owner's machine has.
 | Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
 | The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/scripts/entrance/tune.ts` (the soundtrack), `src/styles/entrance.css` (its looks). |
 | The soundtrack | The song is `soundtrack` in `src/content/site.ts` (its Spotify link, title and artist): change it there. |
-| The guest list | The card at the doors: `src/scripts/entrance/guest.ts`, its words in `src/content/copy/common.ts` (`guest`). Where the emails go: `netlify/functions/guestlist.mts` (README, The guest list). |
+| The guest list | The ribbon across the wall's top corner (`src/components/home/Wall.astro`) opens the card (`src/components/home/GuestList.astro`, `src/scripts/guest.ts`), its words in `src/content/copy/common.ts` (`guest`). Where the emails go: `netlify/functions/guestlist.mts` (README, The guest list). |
 | Reading Shopify | `src/lib/shopify.ts`. It uses the Storefront API when `SHOPIFY_STOREFRONT_TOKEN` is set, otherwise the store's public product pages, and falls back to `src/data/products.snapshot.json` if Shopify cannot be reached. |
 | Headers, redirects, build settings | `netlify.toml`. |
 
 ## The entrance
 
-- It plays once per visit (sessionStorage `lo-entered`), after one tap on ENTER. Skip and Escape
-  end it at once. It never plays for a visitor who asks for reduced motion, and always plays on
+- It plays once per visit (sessionStorage `lo-entered`), by itself, with no tap (the store owner's
+  call): the opening frame is held about 1.3 seconds with "Showtime starts now." over it, and the
+  walk starts once the page has loaded (1.5 seconds more at most), and only when the tab is being
+  looked at. Skip and Escape end it at once. It never plays for a visitor who asks for reduced motion, and always plays on
   `/?entrance` (the footer's "Watch the entrance" link). Without script there is no entrance.
 - The decision is made by a small inline script before the first paint, so the wall never flashes
   first.
@@ -59,22 +61,23 @@ newer Node than the owner's machine has.
   that changes the wall's first screen changes the display too, with no extra work. Keep the
   wall's first screen exactly one screen tall.
 - `/?entrance&t=4.6` holds the walk at 4.6 seconds, for checking frames (without the music).
-- The guest list: at 3.15 s, as the camera reaches the doors and before they open (3.4 s), the
-  walk is held for a card asking for an email (`guest.ts`). Every running animation is paused and
-  then played on from where it stopped; timings that must wait with it are animations, not timers
-  (the masthead's song, for one). It is asked once per visit ("Not now" is kept for the visit),
-  never again once someone has signed up (localStorage `lo-listed`), and never while checking
-  frames with `?t=`. The email goes to `/api/guestlist`, a Netlify server function that adds it
-  to the Shopify customers, subscribed and tagged "guest list", with a private app's key held in
+- The guest list never interrupts: a red ribbon across the wall's top corner opens a card asking
+  for an email (`GuestList.astro`, `scripts/guest.ts`). The ribbon is part of the wall, so the
+  stand's display shows it too. It shows only with script and is gone once someone has signed up
+  in that browser (localStorage `lo-listed`, read by an inline script in `Wall.astro` before the
+  first paint). The email goes to `/api/guestlist`, a Netlify server function that adds it to the
+  Shopify customers, subscribed and tagged "guest list", with a private app's key held in
   Netlify's environment variables. The offer on the card is first word on drops; change it only
   when the owner decides one (a discount code is set up in Shopify first).
-- The soundtrack starts with the tap on ENTER (`tune.ts`). An iPhone plays sound from an embedded
-  player only after a tap on that player's own button, so Spotify's small player is loaded while
-  the entrance waits, cut down to its play button and set exactly under the disc at the end of
-  ENTER (its position in the player was measured, `AT` in `tune.ts`); the tap goes through our
-  drawn disc to it. A tap on the rest of ENTER plays through Spotify's API, which computers and
-  Android allow. After the walk the button sits in the masthead; once the song has played, our own
-  button takes over there (after a pause Spotify covers its player with a "Get Spotify" offer).
+- The soundtrack plays on a tap (`tune.ts`): browsers allow sound only from one, and an iPhone
+  only from a tap on the embedded player's own button. So Spotify's small player loads with the
+  entrance, cut down to its play button, and during the walk it sits exactly under the gold disc
+  in the bottom-right corner, beside the song's name (its position in the player was measured,
+  `AT` in `tune.ts`); the tap goes through our drawn disc to it. The disc stays on the right so
+  the player hanging off it to the left stays on a phone's screen. A tap on the song's name plays
+  through Spotify's API, which computers and Android allow. After the walk the button sits in the
+  masthead; once the song has played, our own button takes over (after a pause Spotify covers its
+  player with a "Get Spotify" offer).
   Visitors not logged into Spotify hear its 30-second preview. The player is never moved in the
   page or hidden outright, only placed by transform and faded. To check it in headless Chrome, do
   not emulate a screen size (`Emulation.setDeviceMetricsOverride`): clicks then never reach the

@@ -17,8 +17,8 @@ export const header = {
  *  from its drop captions. */
 export const entrance = {
   label: "The way into Life's Oddity",
+  /** Over the opening frame, until the walk starts by itself. */
   call: 'Showtime starts now.',
-  enter: 'Enter',
   skip: 'Skip to the shop',
   /** On the hill over the city, letter by letter. */
   sign: "LIFE'S ODDITY",
@@ -28,9 +28,12 @@ export const entrance = {
   again: 'Watch the entrance',
 };
 
-/** The guest list at the doors (scripts/entrance/guest.ts): the walk pauses there and asks for an
- *  email. The offer is first word on drops, nothing more, until the owner decides otherwise. */
+/** The guest list: the ribbon on the wall's corner opens a card asking for an email
+ *  (components/home/GuestList.astro, scripts/guest.ts). The offer is first word on drops, nothing
+ *  more, until the owner decides otherwise. */
 export const guest = {
+  /** On the ribbon across the wall's corner. */
+  ribbon: 'Guest list',
   title: 'Guest list',
   line: 'First word on every drop.',
   email: 'Email',
@@ -38,14 +41,15 @@ export const guest = {
   join: 'Get on the list',
   later: 'Not now',
   done: "You're on the list.",
-  failed: "That didn't go through. Try again, or go on in.",
+  failed: "That didn't go through. Try again in a moment.",
 };
 
-/** The soundtrack's place in the masthead, once the entrance is over (scripts/entrance/tune.ts). */
+/** The soundtrack's disc, in the corner during the walk and in the masthead after it
+ *  (scripts/entrance/tune.ts). */
 export const tune = {
   /** The song's name opens it in Spotify, whole (most visitors hear Spotify's 30-second preview). */
   open: (title: string, artist: string) => `${title} by ${artist}, in Spotify`,
-  /** The masthead's disc, once the song has played: it pauses and plays it again. */
+  /** The song's name in the corner, and the disc once the song has played. */
   play: (title: string) => `Play ${title}`,
   pause: (title: string) => `Pause ${title}`,
 };

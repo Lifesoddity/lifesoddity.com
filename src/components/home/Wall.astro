@@ -4,11 +4,14 @@
 // It is the home page's first screen, and the entrance ends on it: the merch stand's display is a
 // copy of this screen (scripts/entrance/play.ts clones [data-wall]), so its first screen must fit
 // the screen. The columns and the piece size follow the number of pieces (--n2, --n3, --n4, --rows).
+// Across its top corner, a ribbon opens the guest list (GuestList.astro, scripts/guest.ts). It
+// shows only with script, and is gone once this browser is on the list: the inline script below
+// decides before the first paint. The stand's display copies it with the wall.
 import { Image } from 'astro:assets';
 import type { Piece, Photo } from '../../lib/pieces';
 import { formatPrice } from '../../lib/money';
 import { shopifyImage, shopifySrcset } from '../../lib/shopify';
-import { status, wall } from '../../content/copy/common';
+import { guest, status, wall } from '../../content/copy/common';
 
 interface Props {
   pieces: Piece[];
@@ -26,7 +29,17 @@ const meta = (p: Piece) =>
   `${p.title} · `;
 ---
 
+<script is:inline>
+  (() => {
+    const d = document.documentElement;
+    let listed = false;
+    try { listed = localStorage.getItem('lo-listed') === '1'; } catch {}
+    if (!listed) d.classList.add('guest');
+  })();
+</script>
+
 <section class="wall" data-wall aria-label={wall.label} style={vars}>
+  <div class="corner"><button class="ribbon" type="button" data-guest-open aria-haspopup="dialog">{guest.ribbon}</button></div>
   {pieces.map((p) => {
     const Tag = p.href ? 'a' : 'div';
     const photo = (ph: Photo, cls: string) =>
@@ -48,6 +61,7 @@ const meta = (p: Piece) =>
 
 <style>
   .wall {
+    position: relative;
     min-height: calc(100svh - var(--mast));
     display: grid;
     grid-template-columns: repeat(var(--n2), minmax(0, 240px));
@@ -67,6 +81,36 @@ const meta = (p: Piece) =>
       padding-bottom: 24px;
     }
   }
+  /* the ribbon: red velvet with gold edges, like the ropes on the carpet, across the corner at 45
+     degrees. Its middle runs 60px (76px from 700px) from the corner, along the diagonal. */
+  .corner { display: none; position: absolute; top: 0; right: 0; z-index: 1; width: 120px; height: 120px; overflow: hidden; pointer-events: none; }
+  :global(html.guest) .corner { display: block; }
+  .ribbon {
+    --d: 60px; --w: 180px; --h: 30px;
+    position: absolute;
+    top: calc(var(--d) * .7071 - var(--h) / 2);
+    right: calc(var(--d) * .7071 - var(--w) / 2);
+    width: var(--w);
+    height: var(--h);
+    transform: rotate(45deg);
+    padding-left: .2em;
+    font: 400 12px/1 var(--display);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #fff4cf;
+    background: linear-gradient(#c62a35, #a3121d 55%, #7f0c16);
+    border-block: 2px solid #d7a948;
+    box-shadow: 0 0 0 1px rgba(111, 78, 18, .5), 0 3px 10px rgba(0, 0, 0, .25);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+    pointer-events: auto;
+    transition: filter .2s;
+  }
+  .ribbon:hover { filter: brightness(1.12); }
+  .ribbon:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (min-width: 700px) {
+    .corner { width: 150px; height: 150px; }
+    .ribbon { --d: 76px; --w: 220px; --h: 35px; font-size: 15px; letter-spacing: .22em; padding-left: .22em; }
+  }
   .item { position: relative; display: block; text-align: center; text-decoration: none; outline-offset: 8px; }
   .pic { position: relative; display: block; aspect-ratio: 1; }
   .pic :global(img) { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; transition: opacity .25s; }
@@ -84,6 +128,6 @@ const meta = (p: Piece) =>
     .meta { position: absolute; left: 0; right: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pic :global(img), .meta { transition: none; }
+    .pic :global(img), .meta, .ribbon { transition: none; }
   }
 </style>
