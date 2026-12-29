@@ -173,9 +173,10 @@ export function initEntrance() {
     q('.vig').animate([{ opacity: 1 }, { opacity: 0 }], o(700, 7900));
     q('.grain').animate([{ opacity: 0.07 }, { opacity: 0 }], o(700, 7900));
     skip.animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
-    q('.sound').animate([{ opacity: 1 }, { opacity: 0 }], o(400, 8000));
-    // the song's disc leaves the corner with them, to come back in the masthead
-    intro.animate([], o(1, 8000)).onfinish = () => tune?.away();
+    // the song's disc leaves its corner before the display's guest-list ribbon arrives there, to
+    // come back in the masthead
+    q('.sound').animate([{ opacity: 1 }, { opacity: 0 }], o(400, 6800));
+    intro.animate([], o(1, 6800)).onfinish = () => tune?.away();
     sky.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], o(5000, 0, 'ease-in'));
     // the press: each photographer fires two to four times while they are in range
     const r = seed(11), shots: { t: number; i: number; a: number }[] = [];

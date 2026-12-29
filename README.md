@@ -28,7 +28,7 @@ yet: lifesoddity.com still shows the Shopify store.
 
 ## The guest list (sign-ups into Shopify)
 
-The ribbon across the top corner of the wall opens a card asking for an email, for first word on
+The ribbon across the bottom-right corner of the home page opens a card asking for an email, for first word on
 every drop. Each
 sign-up is added to the store's Shopify customers, subscribed to email marketing and tagged
 "guest list", by a small server function (`netlify/functions/guestlist.mts`). It needs a private

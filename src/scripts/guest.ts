@@ -1,4 +1,4 @@
-// The guest list: a ribbon across the top corner of the wall (components/home/Wall.astro) opens a
+// The guest list: a ribbon across the screen's bottom-right corner (components/home/Wall.astro) opens a
 // card asking for an email, for first word on every drop (components/home/GuestList.astro). It
 // never opens by itself. A sign-up says so for a moment and closes; from then on the ribbon is gone
 // in this browser (localStorage "lo-listed": the inline script in Wall.astro reads it before the

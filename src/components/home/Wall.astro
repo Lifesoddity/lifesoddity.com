@@ -4,9 +4,11 @@
 // It is the home page's first screen, and the entrance ends on it: the merch stand's display is a
 // copy of this screen (scripts/entrance/play.ts clones [data-wall]), so its first screen must fit
 // the screen. The columns and the piece size follow the number of pieces (--n2, --n3, --n4, --rows).
-// Across its top corner, a ribbon opens the guest list (GuestList.astro, scripts/guest.ts). It
-// shows only with script, and is gone once this browser is on the list: the inline script below
-// decides before the first paint. The stand's display copies it with the wall.
+// Across the screen's bottom-right corner, a ribbon opens the guest list (GuestList.astro,
+// scripts/guest.ts). It is fixed to the corner, so both its ends are cut by real edges: the screen's
+// on the page, the display's on the merch stand (the display is moved by transform, so the copy of
+// the ribbon in it is fixed to the display's corner). It shows only with script, and is gone once
+// this browser is on the list: the inline script below decides before the first paint.
 import { Image } from 'astro:assets';
 import type { Piece, Photo } from '../../lib/pieces';
 import { formatPrice } from '../../lib/money';
@@ -81,18 +83,19 @@ const meta = (p: Piece) =>
       padding-bottom: 24px;
     }
   }
-  /* the ribbon: red velvet with gold edges, like the ropes on the carpet, across the corner at 45
-     degrees. Its middle runs 60px (76px from 700px) from the corner, along the diagonal. */
-  .corner { display: none; position: absolute; top: 0; right: 0; z-index: 1; width: 120px; height: 120px; overflow: hidden; pointer-events: none; }
+  /* the ribbon: red velvet with gold edges, like the ropes on the carpet, across the screen's
+     bottom-right corner at 45 degrees. Its middle runs 60px (76px from 700px) from the corner,
+     along the diagonal. Under the masthead (5) and anything opened over the page. */
+  .corner { display: none; position: fixed; right: 0; bottom: 0; z-index: 4; width: 120px; height: 120px; overflow: hidden; pointer-events: none; }
   :global(html.guest) .corner { display: block; }
   .ribbon {
     --d: 60px; --w: 180px; --h: 30px;
     position: absolute;
-    top: calc(var(--d) * .7071 - var(--h) / 2);
+    bottom: calc(var(--d) * .7071 - var(--h) / 2);
     right: calc(var(--d) * .7071 - var(--w) / 2);
     width: var(--w);
     height: var(--h);
-    transform: rotate(45deg);
+    transform: rotate(-45deg);
     padding-left: .2em;
     font: 400 12px/1 var(--display);
     letter-spacing: .2em;
@@ -100,14 +103,16 @@ const meta = (p: Piece) =>
     color: #fff4cf;
     background: linear-gradient(#c62a35, #a3121d 55%, #7f0c16);
     border-block: 2px solid #d7a948;
-    box-shadow: 0 0 0 1px rgba(111, 78, 18, .5), 0 3px 10px rgba(0, 0, 0, .25);
+    box-shadow: 0 0 0 1px rgba(111, 78, 18, .5), 0 -2px 10px rgba(0, 0, 0, .22);
     text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
     pointer-events: auto;
     transition: filter .2s;
   }
   .ribbon:hover { filter: brightness(1.12); }
   .ribbon:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* the footer's last link, on the right from 700px, keeps clear of the ribbon */
   @media (min-width: 700px) {
+    :global(html.guest .foot) { padding-right: calc(var(--pad) + 96px); }
     .corner { width: 150px; height: 150px; }
     .ribbon { --d: 76px; --w: 220px; --h: 35px; font-size: 15px; letter-spacing: .22em; padding-left: .22em; }
   }
