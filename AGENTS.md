@@ -91,6 +91,11 @@ newer Node than the owner's machine has.
   It is in this public repository for now, by the owner's decision, and is to move to the store's
   Shopify files later; do not copy it elsewhere or reuse it outside this site. Without that file
   the scene falls back to the drawn photographers in `scene.ts`.
+- The photographed pieces of the entrance are in `public/entrance/`, small on purpose (the look is
+  low-res, and every pixel costs an iPhone memory). Cut-outs were lifted from their photos with the
+  subject lifting built into macOS and saved as WebP with transparency; the photographed press
+  carry a white card edge like the silhouettes. Their sources and licenses are listed in
+  DESIGN.md. A new photo is free to use commercially (Unsplash, Pexels) or the store's own.
 - Its world units, the depth of each part (doors, stage, counter, display) and the timeline are
   described at the top of `scene.ts` and `play.ts`. Moving one part means checking the frames
   around it: the inside stays lower than the front of the building and inside its width, or it
@@ -107,14 +112,18 @@ newer Node than the owner's machine has.
   it shows at, and while anything above the world is animated it draws every piece whole. So:
   the camera's steps are part of the camera's one animation on `.world` (`walkFrames`), never a
   separate animated element above it; and the frame is built at `--k` of its size (CSS zoom) and
-  shown 1/k times larger, about 1.5 device pixels per pixel on any screen, with the display at
+  shown 1/k times larger, about 1.25 device pixels per pixel on any screen, with the display at
   the end back at full size so the hand-over stays sharp. That took the walk from over a gigabyte
-  of graphics memory to about 200 MB on an iPhone. Measure a change in the iPhone simulator
-  (Xcode): the `footprint` tool on Safari's `com.apple.WebKit.GPU` process, IOSurface line.
+  of graphics memory to about 200 MB on an iPhone. Photo textures on the big walls and floors
+  (brick, carpet, wood, velvet) cost far more than their file size: the collage at 1.5 pixels per
+  pixel peaked near 400 MB, hence 1.25. Measure a change in the iPhone simulator (Xcode): the
+  `footprint` tool on Safari's `com.apple.WebKit.GPU` process, IOSurface line, sampled through
+  the whole walk (`--sample 0.3`), three runs each, quitting Safari between runs: one run alone
+  varies by 100 MB or more.
 
 ## Design rules (the short version; DESIGN.md has the rest)
 
-- Two worlds. The entrance: a mid-century Hollywood evening, pink, teal, gold, drawn in perspective. The shop: white, black,
+- Two worlds. The entrance: an awards night as a late-2000s photo collage, real photos cut out and stood up in perspective. The shop: white, black,
   IBM Plex Mono, nothing that competes with the pieces.
 - Every piece on the wall is a real piece: a Shopify product or an archive piece with its own
   photo. Never a stand-in.

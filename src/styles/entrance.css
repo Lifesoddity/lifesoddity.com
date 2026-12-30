@@ -98,7 +98,6 @@ html.intro #intro{display:block}
 #intro .lamp{border-radius:4px 4px 9px 9px;background:linear-gradient(90deg,#0c0c10,#34343e 45%,#0c0c10)}
 #intro .lglow{opacity:0;background:radial-gradient(circle,#fffbea 0 6%,rgba(255,236,190,.55) 14%,rgba(255,220,160,.12) 40%,transparent 62%)}
 #intro .cone{opacity:0}
-#intro .drape.r svg{transform:scaleX(-1)}
 #intro .panel{background:var(--paper);color:var(--ink);overflow:hidden}
 #intro .pfx,#intro .panel{transform-origin:50% 50%}
 #intro .wash{background:radial-gradient(75% 65% at 50% 50%,transparent 50%,rgba(70,55,35,.14))}
@@ -144,3 +143,58 @@ html.intro #intro{display:block}
 .tune[data-mode="walk"] .tune-face{background:linear-gradient(#fbe7a6,#d7a948 55%,#a87a22);color:#1b1305;box-shadow:0 0 0 1px #6f4e12,0 4px 18px rgba(255,190,90,.4)}
 .tune[data-mode="walk"] .tune-own:focus-visible{outline-color:#fff}
 .tune[data-mode="dock"] .tune-face{background:var(--ink);color:var(--paper)}
+/* ---- the photo collage: real photographs cut out and stood up in the 3D world, flat and a
+   little low-res on purpose, like an early-2000s CGI music video. It overrides the drawn look above. ---- */
+#intro .sky{background:#2e3038;overflow:hidden}
+#intro .psky{position:absolute;left:50%;top:480px;width:max(100%,1850px);aspect-ratio:1600/1068;transform:translate(-50%,-66%);background:url(/entrance/sky.jpg) 0 0/100% 100%}
+#intro .hsign{position:absolute;left:50%;top:44%;margin:0;transform:translate(-50%,-50%) rotate(-1.5deg);white-space:nowrap;font:400 clamp(26px,calc(var(--W,1440) * .05px),64px)/1 var(--display);letter-spacing:.14em;color:#f6f6f2;text-shadow:0 2px 0 rgba(60,40,70,.55),0 0 18px rgba(255,255,255,.25)}
+#intro .hsign span{display:inline-block}
+#intro .beams i{bottom:430px}
+#intro .carpet{background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 14%,transparent 86%,rgba(0,0,0,.4)),url(/entrance/carpet.jpg) 0 0/300px auto}
+#intro .palm img{display:block;width:100%;height:100%}
+#intro .palm.r img{transform:scaleX(-1)}
+#intro .post{border-radius:0;background:url(/entrance/post.webp) 50% 100%/100% 100% no-repeat}
+#intro .trophy{background:url(/entrance/trophy.webp) 50% 100%/100% 100% no-repeat}
+#intro .fac,#intro .fac.t{background:linear-gradient(rgba(40,24,52,.22),rgba(40,24,52,.22)),url(/entrance/brick.jpg) 0 0/520px auto}
+#intro .dframe{border:14px solid #1c120b;border-image:none;box-shadow:0 0 0 2px #3a2617}
+#intro .leaf{width:180px;height:500px;background:url(/entrance/door-l.jpg) 50% 50%/100% 100%;box-shadow:none}
+#intro .leaf.r{background-image:url(/entrance/door-r.jpg)}
+#intro .leaf::after{display:none}
+#intro .canopy{background:radial-gradient(circle,#fff 0 2px,rgba(255,255,255,.4) 3.5px,transparent 6px) 0 0/40px 40px,linear-gradient(#3b3a40,#27262b)}
+#intro .canedge{background:#ececf0;box-shadow:0 0 18px rgba(255,255,255,.45)}
+#intro .marq{background:#f3f1ec;border:6px solid #121212;border-radius:2px;box-shadow:0 0 60px rgba(255,255,255,.35)}
+#intro .marq::before{display:none}
+#intro .marq i{background:#141414}
+#intro .grain{opacity:.04}
+#intro .vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(10,8,20,.35))}
+#intro .psky::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 69%,rgba(24,24,32,.75) 76%,#18181f 84%)}
+#intro .pc img{position:relative;display:block;width:100%;height:100%}
+#intro .pc.m img{transform:scaleX(-1)}
+#intro .pap .pci{position:absolute;display:block;max-width:none}
+#intro .pap .pci.m{transform:scaleX(-1)}
+/* inside: velvet, white brick, a wood stage, real seats and a crystal chandelier */
+#intro .tfloor{background:linear-gradient(#141015,#1d171c)}
+#intro .tceil{background:radial-gradient(circle,rgba(255,240,215,.7) 0 2px,transparent 5px) 60px 60px/240px 240px,#151218}
+#intro .twall{background:radial-gradient(ellipse 130px 280px at 50% 36%,rgba(255,226,190,.28),transparent 70%) 0 0/440px 100%,linear-gradient(rgba(28,16,32,.6),rgba(28,16,32,.6)),url(/entrance/brick.jpg) 0 0/520px auto}
+#intro .chand img{position:relative;display:block;width:100%;height:100%}
+#intro .chand::before{content:'';position:absolute;left:50%;bottom:96%;width:3px;height:120px;margin-left:-1.5px;background:#1c1a1e}
+#intro .step{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url(/entrance/carpet.jpg) 0 0/300px auto}
+#intro .tread{background:url(/entrance/carpet.jpg) 0 0/300px auto}
+#intro .sface{background:radial-gradient(ellipse 9px 6px at 50% 8px,#fff6dc,rgba(255,214,150,.55) 50%,transparent 80%) 0 0/64px 100% repeat-x,linear-gradient(#d8d6d2 0 5px,transparent 5px),linear-gradient(rgba(10,6,4,.62),rgba(10,6,4,.78)),url(/entrance/wood.jpg) 0 0/220px auto}
+#intro .sfloor{background:linear-gradient(rgba(20,10,4,.35),rgba(20,10,4,.35)),url(/entrance/wood.jpg) 0 0/240px auto}
+#intro .sceil{background:#120f12}
+#intro .sside{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url(/entrance/curtain.jpg) 0 0/auto 100%}
+#intro .sback{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.2) 40%,rgba(0,0,0,.5)),url(/entrance/curtain.jpg) 0 0/auto 100% repeat-x}
+#intro .drape{background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 80%,rgba(0,0,0,.45)),url(/entrance/curtain.jpg) 30% 0/auto 100%}
+#intro .drape.r{background-position:0 0,70% 0}
+#intro .valance{background:linear-gradient(rgba(0,0,0,.4),transparent 40%,rgba(0,0,0,.35)),url(/entrance/curtain.jpg) 0 0/auto 260% repeat-x;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+#intro .pros{background:linear-gradient(rgba(36,22,46,.3),rgba(36,22,46,.3)),url(/entrance/brick.jpg) 0 0/520px auto}
+#intro .pros.l{box-shadow:inset -9px 0 0 #e6e4df,inset -12px 0 0 #121212}
+#intro .pros.r{box-shadow:inset 9px 0 0 #e6e4df,inset 12px 0 0 #121212}
+#intro .pros.t{box-shadow:inset 0 -9px 0 #e6e4df,inset 0 -12px 0 #121212}
+#intro .bwall{background:linear-gradient(rgba(36,22,46,.12),rgba(36,22,46,.12)),url(/entrance/brick.jpg) 0 0/520px auto}
+#intro .bside{background:linear-gradient(rgba(20,12,26,.55),rgba(20,12,26,.55)),url(/entrance/brick.jpg) 0 0/520px auto}
+#intro .msign{background:#f3f1ec;border:4px solid #121212;border-radius:2px;box-shadow:0 0 30px rgba(255,255,255,.35)}
+#intro .msign::before{display:none}
+#intro .msign span{color:#141414;text-shadow:none}
+#intro .ctop{background:linear-gradient(rgba(20,10,4,.45),rgba(20,10,4,.45)),url(/entrance/wood.jpg) 0 0/200px auto}

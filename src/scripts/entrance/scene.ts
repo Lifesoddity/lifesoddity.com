@@ -13,7 +13,9 @@ export const P = 900;
 export const H = 260;
 /** The venue's doors. */
 export const DZ = -3600;
-/** Inside, front to back: the stage's top and edge, the gold arch, the light rig, the counter,
+/** Each of the two doors is LEAF wide (the photo's doors, a little narrowed). */
+export const LEAF = 180;
+/** Inside, front to back: the stage's top and edge, the proscenium, the light rig, the counter,
  *  the display, the stage's back wall; and the ceiling. */
 export const YS = 89, SZ = -5400, PZ = -5460, TZ = -5700, CZ = -5800, BZ = -6000, BKZ = -6300, CEIL = -740;
 /** The display is BH tall, its centre at BY. The camera stops BH in front of it, where it fills
@@ -136,9 +138,38 @@ const PRESS: PressGroup[] | null = Object.values(import.meta.glob<{ PRESS: Press
 /** Scene units per pixel of the artwork: its standing photographers come out about 320 tall. */
 const PX = 0.275;
 
+/** The photographed press: cut-outs in public/entrance, r tall for each unit wide, the lens at fx,
+ *  fy in percent, and cw: how much of the card's width is the chest, so every head comes out about
+ *  the same size. Half people (head and chest) are laid over a silhouette's body or crouch at the
+ *  rope; the one whole figure stands in the line by himself. */
+interface Card { src: string; r: number; fx: number; fy: number; cw: number }
+const HALVES: Card[] = [
+  { src: 'pap-shirt', r: 1.118, fx: 46.9, fy: 37.7, cw: 0.59 },
+  { src: 'pap-blue', r: 1.325, fx: 33.4, fy: 29.6, cw: 0.85 },
+  { src: 'pap-orange', r: 0.959, fx: 54.7, fy: 29.6, cw: 0.78 },
+  { src: 'pap-stripe', r: 1.335, fx: 48.5, fy: 32.2, cw: 0.88 },
+  { src: 'pap-tank', r: 0.864, fx: 58.8, fy: 35.8, cw: 0.53 },
+  { src: 'pap-lens', r: 1.453, fx: 45.4, fy: 17.7, cw: 0.85 },
+  { src: 'pap-cap', r: 1.281, fx: 41.7, fy: 30.1, cw: 0.8 },
+];
+const WHOLE: Card & { w: number; up: number } = { src: 'pap-hood', r: 1.631, fx: 5.5, fy: 21.4, cw: 1, w: 142, up: 96 };
+/** How wide each silhouette's chest is, in artwork units, in the order of its lenses: a half person
+ *  laid over it is sized from that. */
+const CHEST = [[200, 160, 250], [170, 250, 230]];
+
 /** A press group's drawing: the outline, then the glossy lenses and the white flash heads. */
+/** The die-cut edge: the outline of every piece of the drawing but the smallest gaps, which would
+ *  draw white scribbles. */
+function edge(d: string) {
+  return d.split(/(?=M)/).filter((sp) => {
+    const n = sp.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
+    return (x1 - x0) * (y1 - y0) > 2500;
+  }).join('');
+}
 function pressGroup(g: PressGroup) {
-  return `<path d="${g.d}" fill-rule="evenodd"/>` + g.lenses.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lo-lens)"/><circle cx="${x}" cy="${y}" r="${f1(r - 1.5)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>`).join('')
+  return `<path d="${edge(g.d)}" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="${g.d}" fill-rule="evenodd"/>` + g.lenses.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lo-lens)"/><circle cx="${x}" cy="${y}" r="${f1(r - 1.5)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>`).join('')
     + g.flashes.map((f) => `<rect x="${f1(f.cx - f.w / 2)}" y="${f1(f.cy - f.h / 2)}" width="${f.w}" height="${f.h}" rx="3" fill="#fff"${f.deg ? ` transform="rotate(${f.deg} ${f.cx} ${f.cy})"` : ''}/>`).join('');
 }
 
@@ -344,11 +375,6 @@ export function sprite() {
   const press = (PRESS ?? []).map((g, i) => `<symbol id="lo-g${i}" viewBox="0 0 ${g.w} ${g.h}">${pressGroup(g)}</symbol><symbol id="lo-g${i}m" viewBox="0 0 ${g.w} ${g.h}"><g transform="matrix(-1 0 0 1 ${g.w} 0)">${pressGroup(g)}</g></symbol>`).join('');
   return `${symbols}${press}<symbol id="lo-palm" viewBox="0 0 420 950">${palm()}</symbol><symbol id="lo-statue" viewBox="0 0 200 640">${statue()}</symbol><defs>
 <radialGradient id="lo-lens" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#d8d8d8"/><stop offset=".28" stop-color="#7a7a7a"/><stop offset=".7" stop-color="#252525"/><stop offset="1" stop-color="#050505"/></radialGradient>
-<linearGradient id="lo-fo" x1="0" y1="0" x2="46" y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat"><stop offset="0" stop-color="#45050f"/><stop offset=".35" stop-color="#ad162c"/><stop offset=".5" stop-color="#d0283e"/><stop offset=".72" stop-color="#860d1d"/><stop offset="1" stop-color="#45050f"/></linearGradient>
-<linearGradient id="lo-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-<linearGradient id="lo-gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e29a"/><stop offset=".5" stop-color="#d4a443"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
-<linearGradient id="lo-pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a84a60"/><stop offset=".6" stop-color="#c25c71"/><stop offset="1" stop-color="#8a3a4f"/></linearGradient>
-<linearGradient id="lo-velv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a9c"/><stop offset=".25" stop-color="#1d6f73"/><stop offset="1" stop-color="#0c3a3e"/></linearGradient>
 <linearGradient id="lo-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7c0" stop-opacity=".04"/></linearGradient>
 </defs>`;
 }
@@ -384,7 +410,7 @@ function crowd(r: Rand) {
 /** A row of theater seats seen from behind, most of them taken. */
 function seats(r: Rand, wb: number) {
   const n = Math.max(3, Math.floor(wb / 96)), pw = wb / n;
-  let a = '', b = '', e = '', ph = '';
+  let a = '', b = '', ph = '';
   for (let i = 0; i < n; i++) {
     const x0 = i * pw + 5, x1 = (i + 1) * pw - 5, cx = (i + 0.5) * pw;
     if (r() < 0.62) {
@@ -395,62 +421,9 @@ function seats(r: Rand, wb: number) {
         ph += `<rect x="${f1(cx + 6)}" y="${f1(hy - 56)}" width="22" height="30" rx="4" fill="#dfeaff" opacity=".2"/><rect x="${f1(cx + 11)}" y="${f1(hy - 51)}" width="12" height="20" rx="2" fill="#eaf2ff"/>`;
       }
     }
-    b += `<path d="M${f1(x0)} 260V110Q${f1(x0)} 92 ${f1(x0 + 16)} 92H${f1(x1 - 16)}Q${f1(x1)} 92 ${f1(x1)} 110V260Z"/>`;
-    e += `M${f1(x0)} 112Q${f1(x0)} 93 ${f1(x0 + 16)} 93H${f1(x1 - 16)}Q${f1(x1)} 93 ${f1(x1)} 112`;
+    b += `<image href="/entrance/seat.webp" x="${f1(x0)}" y="92" width="${f1(x1 - x0)}" height="168" preserveAspectRatio="none"/>`;
   }
-  return `<svg viewBox="0 0 ${f1(wb)} 260"><g fill="#120a10">${a}</g>${ph}<g fill="url(#lo-velv)">${b}</g><path d="${e}" fill="none" stroke="rgba(190,245,240,.45)" stroke-width="2"/></svg>`;
-}
-
-/** A chandelier: two gold rings, strings of crystals, candle bulbs. */
-function chandelier() {
-  const ring = (cy: number, rx: number, ry: number, n: number) => {
-    let o = '';
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2;
-      const x = 110 + rx * Math.cos(a), y = cy + ry * Math.sin(a), nx = 110 + rx * Math.cos(b), ny = cy + ry * Math.sin(b);
-      o += `<path d="M${f1(x)} ${f1(y)}Q${f1((x + nx) / 2)} ${f1((y + ny) / 2 + 16)} ${f1(nx)} ${f1(ny)}M${f1(x)} ${f1(y)}v24"/>`;
-    }
-    return o;
-  };
-  let s = '<svg viewBox="0 0 220 190" style="overflow:visible"><path d="M110 0V46" stroke="#8a6a2a" stroke-width="3"/>';
-  s += '<g fill="none" stroke="#fff6dc" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 6" opacity=".9">' + ring(74, 52, 10, 8) + ring(116, 92, 16, 12) + '</g>';
-  s += '<g fill="none" stroke="#d9ad4f" stroke-width="3"><ellipse cx="110" cy="74" rx="52" ry="10"/><ellipse cx="110" cy="116" rx="92" ry="16"/><path d="M110 46L62 74M110 46L158 74M110 74L30 116M110 74L190 116"/></g>';
-  for (const [cy, rx, ry, n] of [[74, 52, 10, 8], [116, 92, 16, 12]]) {
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, x = 110 + rx * Math.cos(a), y = cy + ry * Math.sin(a);
-      s += `<circle cx="${f1(x)}" cy="${f1(y - 7)}" r="9" fill="rgba(255,222,160,.3)"/><circle cx="${f1(x)}" cy="${f1(y - 7)}" r="3.5" fill="#fff6d6"/>`;
-    }
-  }
-  return s + '<path d="M84 120Q110 172 136 120Z" fill="#c99a3c"/><circle cx="110" cy="166" r="5" fill="#e8c062"/></svg>';
-}
-
-/** The gold arch around the stage: a dark red wall with an arched opening, pilasters, gold trim. */
-function arch(w: number, hh: number, o: number) {
-  const at = 70, as = 200;
-  const inner = `M${o} ${hh}V${as}Q${o} ${at} ${f1(w / 2)} ${at}Q${f1(w - o)} ${at} ${f1(w - o)} ${as}V${hh}`;
-  const outer = `M${o - 36} ${hh}V${as - 10}Q${o - 36} ${at - 36} ${f1(w / 2)} ${at - 36}Q${f1(w - o + 36)} ${at - 36} ${f1(w - o + 36)} ${as - 10}V${hh}`;
-  let p = `<svg viewBox="0 0 ${f1(w)} ${hh}"><path fill="url(#lo-pr)" fill-rule="evenodd" d="M0 0H${f1(w)}V${hh}H0Z${inner}Z"/>`;
-  for (const x of [o - 120, w - o + 50]) {
-    p += `<rect x="${f1(x)}" y="${as + 10}" width="70" height="${hh - as - 10}" fill="#1d6a70"/><rect x="${f1(x - 6)}" y="${as}" width="82" height="16" fill="#d9ad4f"/><rect x="${f1(x - 6)}" y="${hh - 20}" width="82" height="20" fill="#b88a2c"/><path d="M${f1(x + 12)} ${as + 30}V${hh - 30}M${f1(x + 35)} ${as + 30}V${hh - 30}M${f1(x + 58)} ${as + 30}V${hh - 30}" stroke="rgba(214,172,84,.45)" stroke-width="3"/>`;
-  }
-  p += `<path d="${outer}" fill="none" stroke="#c99a3c" stroke-width="4"/><path d="${inner}" fill="none" stroke="#5a3d0e" stroke-width="34"/><path d="${inner}" fill="none" stroke="url(#lo-gd)" stroke-width="24"/><path d="${inner}" fill="none" stroke="#fff1bd" stroke-opacity=".5" stroke-width="2" transform="translate(0 -6)"/>`;
-  return p + `<path d="M${f1(w / 2 - 40)} ${at - 30}h80l-14 44h-52z" fill="#d9ad4f"/></svg>`;
-}
-
-/** A red velvet curtain, tied back with a gold cord and tassel. */
-function drape(dw: number, dh: number) {
-  const edge = `C${dw * 0.86} ${f1(dh * 0.24)} ${dw * 0.56} ${f1(dh * 0.42)} ${dw * 0.4} ${f1(dh * 0.56)}C${dw * 0.58} ${f1(dh * 0.7)} ${dw * 0.84} ${f1(dh * 0.88)} ${dw * 0.96} ${dh}`;
-  const d = `M0 0H${dw}${edge}H0Z`;
-  return `<svg viewBox="0 0 ${dw} ${dh}"><path d="${d}" fill="url(#lo-fo)"/><path d="${d}" fill="url(#lo-shade)"/><path d="M${dw} 0${edge}" fill="none" stroke="rgba(255,140,150,.4)" stroke-width="3"/><path d="M0 ${f1(dh * 0.54)}Q${dw * 0.22} ${f1(dh * 0.585)} ${dw * 0.42} ${f1(dh * 0.56)}" fill="none" stroke="#d9ad4f" stroke-width="8"/><circle cx="${dw * 0.42}" cy="${f1(dh * 0.56)}" r="10" fill="#efc96a"/><path d="M${dw * 0.42 - 7} ${f1(dh * 0.57)}h14l5 46h-24z" fill="#c9962f"/></svg>`;
-}
-
-/** The scalloped curtain across the top of the stage, with gold fringe. */
-function valance(vw: number) {
-  const n = Math.max(3, Math.round(vw / 170)), sw = vw / n;
-  let d = `M0 0H${f1(vw)}V70`, fr = 'M0 70';
-  for (let i = n - 1; i >= 0; i--) d += `Q${f1((i + 0.5) * sw)} 150 ${f1(i * sw)} 70`;
-  for (let i = 0; i < n; i++) fr += `Q${f1((i + 0.5) * sw)} 150 ${f1((i + 1) * sw)} 70`;
-  return `<svg viewBox="0 0 ${f1(vw)} 130"><path d="${d}Z" fill="url(#lo-fo)"/><path d="${d}Z" fill="url(#lo-shade)"/><path d="${fr}" fill="none" stroke="#d9ad4f" stroke-width="7" stroke-dasharray="2 3"/><path d="M0 10H${f1(vw)}" stroke="#d9ad4f" stroke-width="5"/></svg>`;
+  return `<svg viewBox="0 0 ${f1(wb)} 260"><g fill="#120a10">${a}</g>${ph}${b}</svg>`;
 }
 
 /** Folded tees stacked on the counter. */
@@ -474,7 +447,7 @@ export interface World {
 /**
  * The whole 3D world for a screen of W by Hh pixels. The street: the carpet, palms, the press in
  * two rows behind the ropes, the crowd behind them, the venue's Deco front with its marquee and
- * doors. Inside: a theater, seats both sides of the aisle, steps up to a stage behind a gold arch
+ * doors. Inside: a theater, seats both sides of the aisle, steps up to a stage behind a brick proscenium
  * and red curtains, and on the stage a merch stand whose lit display is the wall of pieces (the
  * page fills the empty `.panel` with its own first screen). `merch` is the sign over the stand. The inside stays lower than the front
  * of the building and inside its width, so none of it shows over the roof from the street.
@@ -492,6 +465,12 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   const bb = (c: string, x: number, y: number, z: number, w: number, hh: number, inner = '', st = '') => {
     const o = out({ x0: x - w / 2, x1: x + w / 2, y0: y - hh, y1: y, zn: z, zf: z });
     return `<div class="${c}"${o} style="width:${f1(w)}px;height:${f1(hh)}px;transform:translate3d(${f1(x - w / 2)}px,${f1(y - hh)}px,${f1(z)}px);${st}">${inner}</div>`;
+  };
+  /** A photo standing on x, its foot at y: the box is built at 1/k of its size and scaled up, so it
+   *  is drawn at that small size (soft, like the rest of the collage, and light on memory). */
+  const ph = (c: string, x: number, y: number, z: number, w: number, hh: number, k: number, inner = '') => {
+    const o = out({ x0: x - w / 2, x1: x + w / 2, y0: y - hh, y1: y, zn: z, zf: z });
+    return `<div class="${c}"${o} style="width:${f1(w / k)}px;height:${f1(hh / k)}px;transform:translate3d(${f1(x - w / 2)}px,${f1(y - hh)}px,${f1(z)}px) scale(${k})">${inner}</div>`;
   };
   /** A lying piece (floor, ceiling): from x0 to x1, from z near to z far, at height y, cut into
    *  pieces. `fit` keeps its background whole across the pieces: "size" stretches every layer over
@@ -516,15 +495,24 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     }
     return o;
   };
-  h += fl('carpet', -170, 170, 400, DZ, H - 0.5);
+  h += fl('carpet', -170, 170, 400, DZ, H - 0.5, 'pos');
   h += fl('spill', -420, 420, DZ + 1150, DZ, H - 1);
-  for (const [x, z, ph, m] of [[-760, -150, 840, 0], [760, -150, 840, 1], [-1000, -1300, 1000, 0], [1080, -1700, 1000, 1], [-950, -2600, 1000, 0], [1180, -3000, 1050, 1], [-1520, -3520, 1000, 0], [1560, -3520, 1000, 1]]) {
-    h += bb('palm' + (m ? ' r' : ''), x, H, z, (ph * 420) / 950, ph, '<svg viewBox="0 0 420 950"><use href="#lo-palm"/></svg>', `--f:${haze(P - z, [10, 30, 34], [58, 52, 66])}`);
+  // the boulevard: tall palms in a row on each side, fuller date palms behind them; photographs,
+  // cut out, every other one flipped
+  for (const sx of [-1, 1]) {
+    for (let k = 0; k < 6; k++) {
+      const z = -150 - k * 640 + (sx > 0 ? 320 : 0), hh = 1450 + r() * 420, w = (hh * 551) / 900;
+      h += ph('palm' + ((k + (sx > 0 ? 1 : 0)) % 2 ? ' r' : ''), sx * (650 + r() * 70), H, z, w, hh, 2.5, '<img src="/entrance/palm-tall.webp" alt="">');
+    }
+    for (let k = 0; k < 3; k++) {
+      const z = -900 - k * 1100 + (sx > 0 ? 500 : 0), hh = 820 + r() * 200, w = (hh * 468) / 800;
+      h += ph('palm' + (k % 2 ? ' r' : ''), sx * (1050 + r() * 120), H, z, w, hh, 2, '<img src="/entrance/palm-date.webp" alt="">');
+    }
   }
   for (const sx of [-1, 1]) {
     for (let k = 0; k < 6; k++) {
       const z = -480 - k * 520 + (sx > 0 ? 240 : 0) + (r() * 80 - 40);
-      h += bb('crowd', sx * (475 + r() * 60), H, z, 440, 330, crowd(r), `--f:${haze(P - z, [16, 10, 16], [70, 38, 58])}`);
+      h += bb('crowd', sx * (475 + r() * 60), H, z, 440, 330, crowd(r), '--f:#1b1a1f');
     }
   }
   const zs: number[] = [];
@@ -533,16 +521,47 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   for (const sx of [-1, 1]) {
     // the front row at the rope, the back row shooting over their heads
     if (PRESS) {
+      // a photographed card: the cut-out, its flash where its own camera is (unless it is laid over
+      // a silhouette, whose flash is already there)
+      let hi = sx > 0 ? 1 : 0;
+      const half = () => HALVES[hi++ % HALVES.length];
+      const card = (c: Card, x: number, foot: number, z: number, w: number, mir: boolean) => {
+        h += bb(`pap pc${mir ? ' m' : ''}`, x, foot, z, w, w * c.r, `<img src="/entrance/${c.src}.webp" alt=""><b class="fl" style="left:${f1(mir ? 100 - c.fx : c.fx)}%;top:${f1(c.fy)}%"><i></i></b>`);
+        paps.push({ x, z });
+      };
       // the licensed press: a group of three per spot, the two groups taking turns, every other
-      // one mirrored, so no two neighbours look alike; one flash entry per photographer
+      // one mirrored, so no two neighbours look alike; one flash entry per photographer. Over most
+      // of them a photographed half person is laid, its camera where the silhouette's camera is,
+      // so the silhouette's legs carry it down to the floor: the crouching one and one standing in
+      // the front line, one standing in the back row
       for (let k = 0; k < 9; k++) {
         const back = k >= 5, n = back ? k - 5 : k, gi = (k + (sx > 0 ? 1 : 0)) % PRESS.length, mir = (n + (back ? 1 : 0) + (sx > 0 ? 1 : 0)) % 2 === 1;
         const G = PRESS[gi], g = PX * (0.94 + r() * 0.12);
         const z = back ? -420 - n * 830 + (sx > 0 ? 300 : 0) + (r() * 120 - 60) : -180 - n * 700 + (sx > 0 ? 330 : 0) + (r() * 100 - 50);
         const x = sx * (back ? 345 + r() * 40 : 262 + r() * 18), u = `<use href="#lo-g${gi}${mir ? 'm' : ''}"/>`;
         const fl = G.flashes.map((f) => `<b class="fl" style="left:${f1(((mir ? G.w - f.cx : f.cx) / G.w) * 100)}%;top:${f1((f.cy / G.h) * 100)}%"><i></i></b>`).join('');
-        h += bb('pap', x, H, z, G.w * g, G.h * g, `<svg viewBox="0 0 ${G.w} ${G.h}">${u}</svg><svg class="lit" viewBox="0 0 ${G.w} ${G.h}">${u}</svg>${fl}`, `--f:${haze(P - z)}`);
+        // the photographed half people are drawn in the group's own piece, over the silhouettes
+        // and under the flashes, so the flash goes off on the photo's camera; a piece of their own
+        // each would cost an iPhone graphics memory for nothing
+        let over = '';
+        for (const j of back ? [n % 2] : [n % 2, 2]) {
+          const c = half(), cm = (k + j) % 2 === 0, [cx, cy] = G.lenses[j];
+          const lx = (mir ? G.w - cx : cx) * g, ly = cy * g, w = (CHEST[gi][j] * g * 1.15) / c.cw, hh = w * c.r;
+          const fx = (cm ? 100 - c.fx : c.fx) / 100;
+          over += `<img class="pci${cm ? ' m' : ''}" src="/entrance/${c.src}.webp" alt="" style="left:${f1(lx - fx * w)}px;top:${f1(ly - (c.fy / 100) * hh)}px;width:${f1(w)}px;height:${f1(hh)}px">`;
+        }
+        h += bb('pap', x, H, z, G.w * g, G.h * g, `<svg viewBox="0 0 ${G.w} ${G.h}">${u}</svg><svg class="lit" viewBox="0 0 ${G.w} ${G.h}">${u}</svg>${over}${fl}`, '--f:#0b0b0d');
         for (let j = 0; j < G.flashes.length; j++) paps.push({ x, z });
+      }
+      // the front row at the rope, crouched on the floor between the groups, and the one whole
+      // figure standing in the line, flipped on the other side
+      for (let n = 0; n < 4; n++) {
+        const z = -180 - n * 700 - 350 + (sx > 0 ? 330 : 0) + (r() * 60 - 30);
+        if (n === (sx > 0 ? 2 : 1)) card(WHOLE, sx * (262 + r() * 12), H - WHOLE.up, z, WHOLE.w, sx > 0);
+        else {
+          const c = half();
+          card(c, sx * (230 + r() * 10), H, z, 72 / c.cw, (n + (sx > 0 ? 1 : 0)) % 2 === 1);
+        }
       }
     } else for (let k = 0; k < 17; k++) {
       const back = k >= 9, n = back ? k - 9 : k;
@@ -555,7 +574,7 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
       paps.push({ x, z });
     }
     zs.forEach((z, k) => {
-      h += bb('post', sx * 205, H, z, 14, 175, '<i></i><b></b>');
+      h += bb('post', sx * 205, H, z, 60, 188);
       if (k < zs.length - 1) h += sd('rope', sx * 205, H - 172, 80, z, zs[k + 1], ROPE);
     });
   }
@@ -565,12 +584,11 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
   // inside: the theater
   const PW = 2 * R, Bw = (W * BH) / Hh, O = 170;
   h += fl('tfloor', -R, R, DZ - 2, SZ - 30, H);
-  h += fl('carpet', -170, 170, DZ - 2, SZ + 180, H - 0.5);
+  h += fl('carpet', -170, 170, DZ - 2, SZ + 180, H - 0.5, 'pos');
   h += fl('tceil', -R, R, DZ - 2, PZ - 30, CEIL, 'pos');
   h += sd('twall', -R, CEIL, H - CEIL, DZ - 2, PZ - 30);
   h += sd('twall', R, CEIL, H - CEIL, DZ - 2, PZ - 30);
-  const chand = chandelier();
-  for (const z of [-4150, -4900]) h += bb('chand', 0, -540, z, 220, 190, chand);
+  for (const z of [-4150, -4900]) h += bb('chand', 0, -470, z, 270, 250, '<img src="/entrance/chandelier.webp" alt="">');
   for (let k = 0; k < 9; k++) {
     for (const sx of [-1, 1]) {
       const wb = R - 265;
@@ -582,7 +600,7 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     h += fl('tread', -150, 150, SZ + 180 - 60 * i, SZ + 120 - 60 * i, H - 57 * (i + 1));
   }
   h += bb('sface', 0, H, SZ, PW, H - YS);
-  h += fl('sfloor', -R, R, SZ, BKZ - 20, YS);
+  h += fl('sfloor', -R, R, SZ, BKZ - 20, YS, 'pos');
   h += fl('pool spot', -R, R, SZ, BKZ, YS - 0.5);
   h += fl('sceil', -R - 20, R + 20, PZ, BKZ - 20, CEIL);
   h += sd('sside', -R, CEIL, YS - CEIL, PZ, BKZ - 20);
@@ -610,26 +628,28 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     h += bb('lamp', lx, -590, TZ, 30, 36);
     h += bb('lglow spot', lx, -545, TZ + 2, 90, 90);
   }
-  // the gold arch and the curtains
-  h += bb('drape', -(R - O) + 140, YS, PZ - 8, 280, YS - CEIL - 70, drape(280, YS - CEIL - 70));
-  h += bb('drape r', R - O - 140, YS, PZ - 8, 280, YS - CEIL - 70, drape(280, YS - CEIL - 70));
-  h += bb('valance', 0, CEIL + 190, PZ - 4, PW - 2 * O, 130, valance(PW - 2 * O));
-  h += bb('arch', 0, YS, PZ, PW, YS - CEIL, arch(PW, YS - CEIL, O));
+  // the proscenium, in the same white brick as the front, and velvet curtains (photographs)
+  h += bb('drape', -(R - O) + 140, YS, PZ - 8, 280, YS - CEIL - 70);
+  h += bb('drape r', R - O - 140, YS, PZ - 8, 280, YS - CEIL - 70);
+  h += bb('valance', 0, CEIL + 190, PZ - 4, PW - 2 * O, 130);
+  h += bb('pros l', -R + O / 2, YS, PZ, O, YS - CEIL);
+  h += bb('pros r', R - O / 2, YS, PZ, O, YS - CEIL);
+  h += bb('pros t', 0, CEIL + 70, PZ, PW - 2 * O + 2, 70);
 
   const inside = h;
   h = '';
   // the venue: a tall Deco front, stepped wings, a bulb-lit canopy with the marquee on its edge
   h += bb('fac', -(cw + 150) / 2, H, DZ, cw - 150, 1000);
   h += bb('fac', (cw + 150) / 2, H, DZ, cw - 150, 1000);
-  h += bb('fac t', 0, H - 500, DZ, 300, 500);
+  h += bb('fac t', 0, H - 500, DZ, 404, 500);
   h += bb('fac wl', -(FW + cw) / 2, H, DZ, FW - cw, 780);
   h += bb('fac wr', (FW + cw) / 2, H, DZ, FW - cw, 780);
-  h += bb('dframe', 0, H, DZ + 2, 344, 522);
+  h += bb('dframe', 0, H, DZ + 2, 404, 522);
   // the trophies: a giant one each side of the doors, on the pavement in front of the building
-  for (const sx of [-1, 1]) h += bb('statue', sx * 500, H, DZ + 150, 220, 704, '<svg viewBox="0 0 200 640"><use href="#lo-statue"/></svg>');
-  h += bb('sconce', -238, -40, DZ + 6, 70, 160);
-  h += bb('sconce', 238, -40, DZ + 6, 70, 160);
-  h += `<div class="leaf l" style="transform:translate3d(-150px,-240px,${DZ}px)"></div><div class="leaf r" style="transform:translate3d(0px,-240px,${DZ}px)"></div>`;
+  for (const sx of [-1, 1]) h += bb('trophy', sx * 560, H, DZ + 150, 346, 600);
+  h += bb('sconce', -268, -40, DZ + 6, 70, 160);
+  h += bb('sconce', 268, -40, DZ + 6, 70, 160);
+  h += `<div class="leaf l" style="transform:translate3d(-${LEAF}px,-240px,${DZ}px)"></div><div class="leaf r" style="transform:translate3d(0px,-240px,${DZ}px)"></div>`;
   h += bb('halo', 0, H + 80, DZ + 6, 1100, 920);
   h += fl('canopy', -330, 330, DZ + 300, DZ, -272);
   h += bb('canedge', 0, -252, DZ + 300, 660, 22);

@@ -10,7 +10,7 @@
 // until they open, the street and the sky stop being drawn once the camera is past the doors, and
 // the photographers' flashes are fired as the walk reaches them, never all set up at once.
 
-import { BH, BY, BZ, DZ, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
+import { BH, BY, BZ, DZ, LEAF, LIFT, P, WALK, buildWorld, camAt, seed, walkFrames } from './scene';
 import { initTune } from './tune';
 
 const KEY = 'lo-entered';
@@ -29,7 +29,7 @@ export function initEntrance() {
   const world = q('.world'), lift = q('.lift'), sky = q('.sky'), sf = q('.sf');
   const skip = q<HTMLButtonElement>('#lo-skip');
   const merch = intro.dataset.merch ?? '';
-  let paps: { x: number; z: number }[] = [], flashes: HTMLElement[] = [], lits: Element[] = [];
+  let paps: { x: number; z: number }[] = [], flashes: HTMLElement[] = [], lits: (Element | null)[] = [];
   let playing = false, over = false, idleT = 0, rz = 0, raf = 0;
 
   // the page underneath cannot be reached while the entrance is up
@@ -43,8 +43,8 @@ export function initEntrance() {
   // Safari draws every piece of the scene at its own size, whatever size it shows at, and an
   // iPhone draws at three times that: the whole walk at full size held over a gigabyte, and Safari
   // gave up. So the frame is built at k of its size (CSS zoom, --k) and shown 1/k times larger:
-  // the same picture, drawn at about 1.5 device pixels per pixel on any screen, a quarter of the
-  // memory on a phone. The display at the end is drawn at full size (placePanel), so the hand-over
+  // the same picture, drawn at about 1.25 device pixels per pixel on any screen, a sixth of the
+  // memory on a phone (the photo collage needs the room; 1.5 was too much for it). The display at the end is drawn at full size (placePanel), so the hand-over
   // to the page stays sharp. Text is the exception: Safari does not zoom font sizes (Chrome does),
   // so the two signs in the scene are set back to full size (--ik) and scaled down by transform,
   // the same in every browser. The early script in Entrance.astro sets --k the same way.
@@ -52,14 +52,18 @@ export function initEntrance() {
 
   function fit() {
     const { W, Hh } = size(), s = Hh / 900, w = W / s, r = seed(9);
-    k = Math.min(1, Math.max(0.5, 1.5 / (devicePixelRatio || 1)));
+    k = Math.min(1, Math.max(0.4, 1.25 / (devicePixelRatio || 1)));
     root.style.setProperty('--s', String(s));
     root.style.setProperty('--W', String(w));
     root.style.setProperty('--k', String(k));
     root.style.setProperty('--ik', String(1 / k));
-    let b = '';
-    for (let i = 0; i < Math.round(w / 8); i++) b += `${(r() * w).toFixed(0)}px ${(r() * 210).toFixed(0)}px 0 ${r() < 0.12 ? 1 : 0}px rgba(255,255,255,${(0.3 + r() * 0.6).toFixed(2)}),`;
-    q('.stars').style.boxShadow = b.slice(0, -1);
+    // a drawn sky has stars; the photographed one has its own
+    const stars = intro.querySelector<HTMLElement>('.stars');
+    if (stars) {
+      let b = '';
+      for (let i = 0; i < Math.round(w / 8); i++) b += `${(r() * w).toFixed(0)}px ${(r() * 210).toFixed(0)}px 0 ${r() < 0.12 ? 1 : 0}px rgba(255,255,255,${(0.3 + r() * 0.6).toFixed(2)}),`;
+      stars.style.boxShadow = b.slice(0, -1);
+    }
   }
 
   function build() {
@@ -69,7 +73,8 @@ export function initEntrance() {
     paps = made.paps;
     flashes = [...world.querySelectorAll<HTMLElement>('.fl')];
     // each flash lights the drawing it belongs to (a press group has several flashes, one drawing)
-    lits = flashes.map((f) => f.parentElement?.querySelector('.lit')).filter((l): l is Element => !!l);
+    // (a photographed one has no drawing to light: its place stays empty, so the two lists keep step)
+    lits = flashes.map((f) => f.parentElement?.querySelector('.lit') ?? null);
     // the display on the stand is the page's own first screen: the masthead and the wall
     const panel = world.querySelector<HTMLElement>('.panel')!;
     const mast = document.querySelector('.mast')?.cloneNode(true) as HTMLElement | undefined;
@@ -152,7 +157,7 @@ export function initEntrance() {
     // up the steps and onto the stage, level with the display
     lift.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-BY}px)` }], o(LIFT[1] * 1000, LIFT[0] * 1000, `cubic-bezier(${LIFT[2].join(',')})`));
     const [L, R] = world.querySelectorAll<HTMLElement>('.leaf');
-    L.animate([{ transform: `translate3d(-150px,-240px,${DZ}px) rotateY(0deg)` }, { transform: `translate3d(-150px,-240px,${DZ}px) rotateY(100deg)` }], o(1400, 3400, 'cubic-bezier(.6,0,.2,1)'));
+    L.animate([{ transform: `translate3d(-${LEAF}px,-240px,${DZ}px) rotateY(0deg)` }, { transform: `translate3d(-${LEAF}px,-240px,${DZ}px) rotateY(100deg)` }], o(1400, 3400, 'cubic-bezier(.6,0,.2,1)'));
     R.animate([{ transform: `translate3d(0px,-240px,${DZ}px) rotateY(0deg)` }, { transform: `translate3d(0px,-240px,${DZ}px) rotateY(-100deg)` }], o(1400, 3400, 'cubic-bezier(.6,0,.2,1)'));
     // what is drawn when: the theater from the moment the doors open; the sky until the front of
     // the building covers it; the street until the camera is through the doors

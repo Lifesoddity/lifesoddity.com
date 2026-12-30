@@ -67,16 +67,17 @@ components:
 
 Two worlds, one after the other.
 
-**The entrance** is an evening out in mid-century Hollywood, painted like a gouache poster: a
-first-person walk up a red carpet under a pink sky. Cream searchlights sweep a peach horizon, a
-full moon and thin four-point sparkles hang over violet hills shaped like the logo's mountain
-line, and LIFE'S ODDITY glows on the hillside where another city's sign would stand. A press pack
-in black silhouette (licensed artwork, glossy lenses, white flash heads) flashes from behind red
-ropes and gold stanchions, a crowd with phones up stands behind them, palms frame the street. A
-teal Deco front with two giant gold trophies (the brand's own award, a figure holding the logo's
-mountain) opens onto a theater: pink walls, teal velvet seats, chandeliers, a gold arch, red
-curtains tied back. The camera climbs the steps onto the stage to a merch stand, and
-its lit display fills the screen.
+**The entrance** is an awards night as a late-2000s photo collage, like an early CGI music
+video: real photographs cut out and stood up flat in a crude 3D street, a little low-res on
+purpose, ironic rather than glossy. A first-person walk up a red carpet under a pink dusk over the
+snowy mountains behind downtown LA, LIFE'S ODDITY in white letters on the hills, searchlights
+sweeping. The press is a mix: the licensed black silhouettes with a white die-cut edge, and
+photographed people, cameras over their faces, laid over the silhouettes or crouched at the rope,
+all flashing. Photo palms line the street, chrome stanchions carry the red ropes, a white brick
+front with a white lightbox marquee and two gold trophies opens through wooden double doors onto a
+theater: red velvet curtains, red seats with the audience in silhouette, crystal chandeliers, a
+white brick proscenium and a wood stage. The camera climbs the steps onto the stage to a merch
+stand, and its lit display fills the screen.
 
 **The shop** is the display, up close: plain white, every piece cut out and standing alone, a
 monospace code under each, nothing else until the pointer asks. The pieces are the only colour.
@@ -87,10 +88,9 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 
 - The shop uses ink on paper and one grey for what is secondary (`mute`), one hairline grey
   (`line`). No accent colour. A sold-out piece fades to 45% on the wall.
-- The entrance uses the mid-century palette: a plum-to-coral-to-peach sky (`dusk`, `coral`,
-  `peach`), teal for the building and the seats (`teal`), cream highlights (`cream`), gold (posts,
-  frames, the arch, the trophies, the song's disc) and reds (carpet, ropes, curtains). People are
-  black silhouettes that fade to plum with distance. The guest-list ribbon (home and product pages) is the one place the shop borrows them: red
+- The entrance takes its colours from its photographs: the pink and violet dusk, white brick and
+  white lightboxes, red carpet, ropes, curtains and seats, chrome, wood, the gold of the trophies,
+  the display's frame and the song's disc. Silhouettes are black with a white cut edge. The guest-list ribbon (home and product pages) is the one place the shop borrows them: red
   velvet with gold edges. Light is warm: flashes are a cool white, everything else leans gold.
 
 ## Typography
@@ -114,8 +114,16 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 
 ## The Entrance (signature)
 
-- Drawn, not photographed: every element is a shape in code (`src/scripts/entrance/scene.ts`),
-  placed in real CSS perspective. Seeded randomness, so every visit sees the same scene.
+- Photographed and cut out, then placed in real CSS perspective (`src/scripts/entrance/scene.ts`);
+  the files are in `public/entrance/`. The silhouettes, the crowd, ropes, beams and flashes are
+  still drawn in code. Seeded randomness, so every visit sees the same scene.
+- The photographs are free photos from Unsplash and Pexels, whose licenses allow use in a store
+  without credit; the people photographed hold a camera over their face. Sources: sky (Unsplash
+  HQbd9QDXJfI), carpet (Unsplash jNZ97-wyGbA), palms (Unsplash lKdrxnoymxo, sK6vKcIOqsw), brick
+  (Unsplash SwBG6zKsXQI), the hooded photographer (Unsplash 6B5B0uas8ns); stanchion (Pexels
+  33162637), trophy (6532362), doors (10248448), photographers (16135635, 8476218, 17810370,
+  10178917, 4449232, 3917727, 30677131), seats (18510749), curtain (4507866), chandelier
+  (17911847), wood (12510533).
 - The 9-second walk starts by itself after a short hold on the opening frame; Skip and Escape
   leave at once. The song waits for a tap on the gold disc in the corner.
 - Its last frame is the page, pixel for pixel: the merch stand's display is a copy of the
