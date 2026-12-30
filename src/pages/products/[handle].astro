@@ -1,15 +1,16 @@
 ---
 // One page per Shopify product, built from Shopify at build time. A product added in Shopify
 // gets its page on the next build (the product webhook triggers one). Plain, like the wall: the
-// photos on the left (the cut-out first, then Shopify's), the code, name, price and sizes on the right.
-import { Image, getImage } from 'astro:assets';
+// photos on the left in a carousel (the cut-out first, then Shopify's), the code, name, price and sizes on the right.
+import { getImage } from 'astro:assets';
 import Base from '../../components/layout/Base.astro';
 import BuyBox from '../../components/ui/BuyBox.astro';
+import Photos from '../../components/ui/Photos.astro';
 import GuestRibbon from '../../components/ui/GuestRibbon.astro';
 import GuestList from '../../components/ui/GuestList.astro';
 import { getPieces, type Piece } from '../../lib/pieces';
 import { formatPrice } from '../../lib/money';
-import { shopifyImage, shopifySrcset } from '../../lib/shopify';
+import { shopifyImage } from '../../lib/shopify';
 import { productGroupLd, breadcrumbLd, productSummary } from '../../lib/seo';
 import { product as copy } from '../../content/copy/common';
 
@@ -27,8 +28,6 @@ const preview = first ? `${shopifyImage(first.src, 1200)}&height=630&crop=center
 const front = piece.front;
 const thumb = !front ? '' : front.kind === 'local' ? (await getImage({ src: front.image, width: 200, format: 'webp' })).src : shopifyImage(front.image.src, 200);
 const paragraphs = product.description?.split(/\n+/).map((t) => t.trim()).filter(Boolean) ?? [];
-const n = piece.photos.length;
-const sizes = '(min-width: 900px) 58vw, 100vw';
 ---
 
 <Base
@@ -42,15 +41,7 @@ const sizes = '(min-width: 900px) 58vw, 100vw';
 >
   <GuestRibbon />
   <article class="pp">
-    <div class="pp-photos" tabindex="0" aria-label={product.title}>
-      {piece.photos.map((ph, i) => (
-        <figure class:list={['pp-photo', { cut: ph.cutout }]}>
-          {ph.kind === 'local'
-            ? <Image src={ph.image} alt={ph.alt} widths={[480, 800, 1200]} sizes={sizes} loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'high'} />
-            : <img src={shopifyImage(ph.image.src, 1200)} srcset={shopifySrcset(ph.image.src)} sizes={sizes} width={ph.image.width} height={ph.image.height} alt={ph.image.alt || copy.alt(product.title, i + 1, n)} loading={i ? 'lazy' : 'eager'} />}
-        </figure>
-      ))}
-    </div>
+    <Photos photos={piece.photos} title={product.title} />
     <div class="pp-info">
       <p class="pp-code">{piece.code}</p>
       <h1>{product.title}</h1>
@@ -70,11 +61,6 @@ const sizes = '(min-width: 900px) 58vw, 100vw';
 
 <style>
   .pp { display: grid; gap: 28px; padding: 0 0 56px; }
-  .pp-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .pp-photos::-webkit-scrollbar { display: none; }
-  .pp-photo { flex: 0 0 100%; scroll-snap-align: start; aspect-ratio: 1; display: grid; place-items: center; background: var(--paper); }
-  .pp-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .pp-photo.cut img { width: 78%; height: 78%; object-fit: contain; }
   .pp-info { display: grid; align-content: start; gap: 6px; padding: 0 var(--pad); }
   .pp-code { font-size: clamp(19px, 2.3vw, 26px); letter-spacing: .08em; }
   h1 { font-size: 14px; font-weight: 400; }
@@ -86,8 +72,6 @@ const sizes = '(min-width: 900px) 58vw, 100vw';
   .pp-back:hover { color: var(--ink); }
   @media (min-width: 900px) {
     .pp { grid-template-columns: minmax(0, 7fr) minmax(320px, 4fr); gap: clamp(32px, 5vw, 80px); padding: 0 var(--pad) 80px; }
-    .pp-photos { display: grid; gap: 12px; overflow: visible; }
-    .pp-photo { aspect-ratio: auto; height: min(calc(100svh - var(--mast) - 24px), 58vw); }
     .pp-info { position: sticky; top: calc(var(--mast) + 24px); padding: 0; max-width: 420px; }
   }
 </style>

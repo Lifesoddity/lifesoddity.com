@@ -38,7 +38,7 @@ newer Node than the owner's machine has.
 | Words on the site | `src/content/copy/common.ts`. The brand's name, lines and links: `src/content/site.ts`. |
 | Colours, type, spacing | The tokens at the top of `src/styles/global.css`. The entrance has its own sheet, `src/styles/entrance.css`. |
 | The wall | `src/components/home/Wall.astro`. The number of columns and the size of each piece follow the number of pieces. |
-| The product page | `src/pages/products/[handle].astro`, with the buy box in `src/components/ui/BuyBox.astro`. |
+| The product page | `src/pages/products/[handle].astro`, with the buy box in `src/components/ui/BuyBox.astro` and the photo carousel in `src/components/ui/Photos.astro` (`src/scripts/carousel.ts`), shared with the archive pages. |
 | Masthead, footer, bag | `src/components/layout/`. A change there shows on every page: check them all. |
 | Behaviour in the browser (bag, buy button, live price) | `src/scripts/`. |
 | The entrance | `src/components/home/Entrance.astro` (when it shows, the sky), `src/scripts/entrance/scene.ts` (every drawing and where it stands in 3D), `src/scripts/entrance/play.ts` (the walk, its timing, the hand-over to the page), `src/scripts/entrance/tune.ts` (the soundtrack), `src/styles/entrance.css` (its looks). |

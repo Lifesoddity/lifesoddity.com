@@ -1,0 +1,85 @@
+---
+// The photos of a piece on its page (products/[handle].astro, archive/[key].astro): a carousel
+// that shows one photo at a time. Swipe on a phone; anywhere, use the arrows on either side or the
+// arrow keys. The count under it says where you are (scripts/carousel.ts). A piece with one photo
+// shows it alone, with no arrows or count. The site's cut-outs sit smaller inside the frame, on
+// white; Shopify's photos fill it.
+import { Image } from 'astro:assets';
+import type { Photo } from '../../lib/pieces';
+import { shopifyImage, shopifySrcset } from '../../lib/shopify';
+import { product as copy } from '../../content/copy/common';
+
+interface Props {
+  photos: Photo[];
+  /** The piece's name: the carousel's label, and alt text for a Shopify photo that has none. */
+  title: string;
+}
+
+const { photos, title } = Astro.props;
+const n = photos.length;
+const sizes = '(min-width: 900px) 58vw, 100vw';
+// the first two load at once, so the first arrow press never shows an empty frame
+const loading = (i: number) => (i < 2 ? 'eager' : 'lazy');
+const chevron = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>`;
+---
+
+<div class="ph" data-carousel>
+  <div class="ph-frame">
+    <div class="ph-track" tabindex="0" aria-label={title} data-track>
+      {photos.map((ph, i) => (
+        <figure class:list={['ph-slide', { cut: ph.cutout }]} role={n > 1 ? 'group' : undefined} aria-roledescription={n > 1 ? 'slide' : undefined} aria-label={n > 1 ? copy.of(i + 1, n) : undefined}>
+          {ph.kind === 'local'
+            ? <Image src={ph.image} alt={ph.alt} widths={[480, 800, 1200]} sizes={sizes} loading={loading(i)} fetchpriority={i ? undefined : 'high'} />
+            : <img src={shopifyImage(ph.image.src, 1200)} srcset={shopifySrcset(ph.image.src)} sizes={sizes} width={ph.image.width} height={ph.image.height} alt={ph.image.alt || copy.alt(title, i + 1, n)} loading={loading(i)} decoding="async" />}
+        </figure>
+      ))}
+    </div>
+    {n > 1 && (
+      <Fragment>
+        <button class="ph-arrow prev" type="button" data-prev aria-label={copy.prev} aria-disabled="true" set:html={chevron('M15 5l-7 7 7 7')} />
+        <button class="ph-arrow next" type="button" data-next aria-label={copy.next} set:html={chevron('M9 5l7 7-7 7')} />
+      </Fragment>
+    )}
+  </div>
+  {n > 1 && <p class="ph-count num" aria-hidden="true"><span data-index>1</span> / {n}</p>}
+</div>
+
+<script>
+  import { initCarousels } from '../../scripts/carousel';
+  initCarousels();
+</script>
+
+<style>
+  .ph-frame { position: relative; }
+  .ph-track { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; outline-offset: -2px; }
+  .ph-track::-webkit-scrollbar { display: none; }
+  .ph-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; aspect-ratio: 1; display: grid; place-items: center; background: var(--paper); }
+  .ph-slide :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .ph-slide.cut :global(img) { width: 78%; height: 78%; object-fit: contain; }
+  .ph-arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, .72);
+    transition: opacity .2s;
+  }
+  .ph-arrow.prev { left: 4px; }
+  .ph-arrow.next { right: 4px; }
+  .ph-arrow:hover { background: var(--paper); }
+  .ph-arrow:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .ph-arrow[aria-disabled='true'] { opacity: 0; pointer-events: none; }
+  .ph-count { margin-top: 10px; text-align: center; font-size: 13px; color: var(--mute); }
+  @media (min-width: 900px) {
+    .ph-slide { aspect-ratio: auto; height: min(calc(100svh - var(--mast) - 64px), 58vw); }
+    .ph-arrow.prev { left: 12px; }
+    .ph-arrow.next { right: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ph-arrow { transition: none; }
+  }
+</style>

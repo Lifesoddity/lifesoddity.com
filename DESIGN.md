@@ -106,8 +106,10 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
 - The wall is the first screen of the home page and exactly one screen tall: the grid is centred
   in the space under the masthead. Columns follow the number of pieces (up to 2 on a phone, 3 from
   700px, 4 from 1100px), and on wide screens the piece size shrinks so up to three rows fit.
-- The product page: photos on the left (the cut-out first, on white, then Shopify's photos), the
-  code, name, price and buy box on the right, sticky. On a phone the photos are a swipe row above.
+- The product page: photos on the left in a carousel, one at a time (the cut-out first, on white,
+  then Shopify's photos), with thin arrows on either side and a "1 / 2" count under it; the code,
+  name, price and buy box on the right, sticky. On a phone the carousel sits above and swipes. An
+  archive piece's page is the same, with a guest-list button where the buy box would be.
 - Side padding is `max(4vw, 16px)` everywhere.
 
 ## The Entrance (signature)

@@ -85,6 +85,10 @@ export const buy = {
 export const product = {
   back: 'All pieces',
   details: 'Details',
+  /** The photo carousel's arrows, and each photo's place in it. */
+  prev: 'Previous photo',
+  next: 'Next photo',
+  of: (i: number, n: number) => `Photo ${i} of ${n}`,
   /** Alt text when Shopify has none for a photo (it can be added in the Shopify admin). */
   alt: (title: string, i: number, n: number) => (n > 1 ? `The ${title}, photo ${i} of ${n}` : `The ${title}`),
 };
