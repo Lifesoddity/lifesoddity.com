@@ -145,8 +145,8 @@ html.intro #intro{display:block}
 .tune[data-mode="dock"] .tune-face{background:var(--ink);color:var(--paper)}
 /* ---- the photo collage: real photographs cut out and stood up in the 3D world, flat and a
    little low-res on purpose, like an early-2000s CGI music video. It overrides the drawn look above. ---- */
-#intro .sky{background:#2e3038;overflow:hidden}
-#intro .psky{position:absolute;left:50%;top:480px;width:max(100%,1850px);aspect-ratio:1600/1068;transform:translate(-50%,-66%);background:url(/entrance/sky.jpg) 0 0/100% 100%}
+#intro .sky{background:#2e3038;overflow:hidden;transform-origin:50% 50%}
+#intro .psky{position:absolute;left:50%;top:-331px;width:max(100%,1648px);height:1100px;transform:translateX(-50%);background:url(/entrance/sky.jpg) 50% 71%/cover}
 #intro .hsign{position:absolute;left:50%;top:44%;margin:0;transform:translate(-50%,-50%) rotate(-1.5deg);white-space:nowrap;font:400 clamp(26px,calc(var(--W,1440) * .05px),64px)/1 var(--display);letter-spacing:.14em;color:#f6f6f2;text-shadow:0 2px 0 rgba(60,40,70,.55),0 0 18px rgba(255,255,255,.25)}
 #intro .hsign span{display:inline-block}
 #intro .beams i{bottom:430px}
@@ -167,7 +167,9 @@ html.intro #intro{display:block}
 #intro .marq i{background:#141414}
 #intro .grain{opacity:.04}
 #intro .vig{background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(10,8,20,.35))}
-#intro .psky::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 69%,rgba(24,24,32,.75) 76%,#18181f 84%)}
+/* the photo's skyline stands on the horizon (71% of the box is the middle of the screen, where the
+   street's lines meet); below it is ground, not more city */
+#intro .psky::after{content:'';position:absolute;left:0;right:0;top:71%;bottom:0;background:linear-gradient(#77717f,#625d6c 3px,#5a5664 40px,#4f4b58 160px)}
 #intro .pc img{position:relative;display:block;width:100%;height:100%}
 #intro .pc.m img{transform:scaleX(-1)}
 #intro .pap .pci{position:absolute;display:block;max-width:none}
@@ -198,3 +200,5 @@ html.intro #intro{display:block}
 #intro .msign::before{display:none}
 #intro .msign span{color:#141414;text-shadow:none}
 #intro .ctop{background:linear-gradient(rgba(20,10,4,.45),rgba(20,10,4,.45)),url(/entrance/wood.jpg) 0 0/200px auto}
+/* the street's paving */
+#intro .ground{background-color:#4f4b58;background-image:linear-gradient(rgba(40,30,58,.5),rgba(40,30,58,.5)),url(/entrance/paving.jpg)}

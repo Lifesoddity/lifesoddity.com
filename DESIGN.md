@@ -69,9 +69,9 @@ Two worlds, one after the other.
 
 **The entrance** is an awards night as a late-2000s photo collage, like an early CGI music
 video: real photographs cut out and stood up flat in a crude 3D street, a little low-res on
-purpose, ironic rather than glossy. A first-person walk up a red carpet under a pink dusk over the
-snowy mountains behind downtown LA, LIFE'S ODDITY in white letters on the hills, searchlights
-sweeping. The press is a mix: the licensed black silhouettes with a white die-cut edge, and
+purpose, ironic rather than glossy. A first-person walk up a red carpet laid across a paved plaza;
+on the horizon the downtown LA skyline stands under a pink dusk and snowy mountains, LIFE'S ODDITY
+in white letters on the hills, searchlights sweeping. The press is a mix: the licensed black silhouettes with a white die-cut edge, and
 photographed people, cameras over their faces, laid over the silhouettes or crouched at the rope,
 all flashing. Photo palms line the street, chrome stanchions carry the red ropes, a white brick
 front with a white lightbox marquee and two gold trophies opens through wooden double doors onto a
@@ -123,7 +123,7 @@ The contrast is the point: the build-up is maximal, the payoff is quiet.
   (Unsplash SwBG6zKsXQI), the hooded photographer (Unsplash 6B5B0uas8ns); stanchion (Pexels
   33162637), trophy (6532362), doors (10248448), photographers (16135635, 8476218, 17810370,
   10178917, 4449232, 3917727, 30677131), seats (18510749), curtain (4507866), chandelier
-  (17911847), wood (12510533).
+  (17911847), wood (12510533), paving (11255190).
 - The 9-second walk starts by itself after a short hold on the opening frame; Skip and Escape
   leave at once. The song waits for a tap on the gold disc in the corner.
 - Its last frame is the page, pixel for pixel: the merch stand's display is a copy of the

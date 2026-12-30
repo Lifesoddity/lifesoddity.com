@@ -45,7 +45,7 @@ const beams = [
 </script>
 
 <!-- the photographs the walk is collaged from, fetched with the page so they are in when the street is built -->
-{['sky.jpg', 'carpet.jpg', 'palm-tall.webp', 'palm-date.webp', 'post.webp', 'brick.jpg', 'trophy.webp', 'door-l.jpg', 'door-r.jpg', 'curtain.jpg', 'seat.webp', 'chandelier.webp', 'wood.jpg', ...['shirt', 'blue', 'orange', 'stripe', 'tank', 'lens', 'cap', 'hood'].map((p) => `pap-${p}.webp`)].map((f) => <link rel="preload" as="image" href={`/entrance/${f}`} />)}
+{['sky.jpg', 'carpet.jpg', 'palm-tall.webp', 'palm-date.webp', 'post.webp', 'brick.jpg', 'trophy.webp', 'door-l.jpg', 'door-r.jpg', 'paving.jpg', 'curtain.jpg', 'seat.webp', 'chandelier.webp', 'wood.jpg', ...['shirt', 'blue', 'orange', 'stripe', 'tank', 'lens', 'cap', 'hood'].map((p) => `pap-${p}.webp`)].map((f) => <link rel="preload" as="image" href={`/entrance/${f}`} />)}
 <div id="intro" role="region" aria-label={entrance.label} data-merch={entrance.merch} style={`--logo:url(${brand.logo.src})`}>
   <div class="frame" aria-hidden="true">
     <div class="sky">

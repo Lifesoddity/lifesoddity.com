@@ -485,6 +485,18 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     }
     return o;
   };
+  /** A floor built at 1/q of its size and scaled up q times: for a big, plain texture (the
+   *  street's paving), which an iPhone would otherwise hold at full size. `tile` is the texture's
+   *  repeat in world units. */
+  const flq = (c: string, x0: number, x1: number, zn: number, zf: number, y: number, q: number, tile: number) => {
+    const n = Math.ceil((zn - zf) / SEG), L = (zn - zf) / n, w = (x1 - x0) / q, hh = (L + 1) / q;
+    let o = '';
+    for (let k = 0; k < n; k++) {
+      const a = zn - k * L, b = a - L;
+      o += `<div class="${c}"${out({ x0, x1, y0: y, y1: y, zn: a, zf: b })} style="width:${f1(w)}px;height:${f1(hh)}px;transform-origin:0 100%;transform:translate3d(${f1(x0)}px,${f1(y - hh)}px,${f1(a)}px) rotateX(90deg) scale(${q});background-size:${f1(tile / q)}px auto;background-position:0 ${f1(-(b - zf) / q)}px"></div>`;
+    }
+    return o;
+  };
   /** A side piece: a wall running from z near to z far at x, cut into pieces. */
   const sd = (c: string, x: number, top: number, hh: number, zn: number, zf: number, inner = '') => {
     const n = inner ? 1 : Math.ceil((zn - zf) / SEG), L = (zn - zf) / n;
@@ -495,6 +507,9 @@ export function buildWorld(W: number, Hh: number, merch: string): World {
     }
     return o;
   };
+  // the street: paving from under your feet to the front of the building, wide enough for the
+  // palms; past it, the sky's own ground runs on to the horizon
+  h += flq('ground', -2600, 2600, 440, DZ + 2, H + 1, 4, 290);
   h += fl('carpet', -170, 170, 400, DZ, H - 0.5, 'pos');
   h += fl('spill', -420, 420, DZ + 1150, DZ, H - 1);
   // the boulevard: tall palms in a row on each side, fuller date palms behind them; photographs,
