@@ -20,7 +20,7 @@ export interface Piece {
   status: Status;
   /** The Shopify product, for live and sold-out pieces. */
   product: Product | null;
-  /** Its product page, for Shopify pieces only. */
+  /** Its page: /products/<handle>/ for a Shopify piece, /archive/<key>/ for an archive piece. */
   href: string | null;
   /** What stands on the wall, and what shows when the pointer is over it. */
   front: Photo | null;
@@ -97,7 +97,7 @@ export function getPieces(): Promise<Piece[]> {
         title: p.title,
         status: 'archive',
         product: null,
-        href: null,
+        href: `/archive/${p.key}/`,
         front,
         back,
         photos: back ? [front, back] : [front],

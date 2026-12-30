@@ -2,7 +2,8 @@
 // - Shopify products, keyed by handle. Optional: a product with no entry here is still on the
 //   wall, with its first Shopify photo and a code made from its name.
 // - Archive pieces from past drops that are no longer in Shopify. One stands on the wall once it
-//   has a cut-out photo; it shows no price and has no page.
+//   has a cut-out photo. It shows no price; its page (pages/archive/[key].astro) has its photos,
+//   its drop and a guest-list button in place of the bag.
 
 import type { ImageMetadata } from 'astro';
 import { cutouts } from '../assets';

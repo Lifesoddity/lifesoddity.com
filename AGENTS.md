@@ -34,7 +34,7 @@ newer Node than the owner's machine has.
 | A new product, a price, sizes, stock, product photos | Shopify admin only. The site picks it up on the next build: it joins the wall and gets its own page. |
 | How a product stands on the wall | Its cut-out (the piece alone, background removed) in `src/assets/cutouts/`, listed in `src/assets/index.ts` and set in `src/content/pieces.ts` under its Shopify handle. Without one, its first Shopify photo stands there as it is, so make that photo the piece alone on white. The build log lists every product still waiting on a cut-out. |
 | A piece's code under it on the wall ("SD-01") | Made from its name (the first letters of its first two words, leaving out "the" and garment words). To set one by hand: `code` in `src/content/pieces.ts`. |
-| Archive pieces no longer in Shopify | `src/content/pieces.ts`, `archivePieces`. One stands on the wall once it has a cut-out; it shows no price and has no page. |
+| Archive pieces no longer in Shopify | `src/content/pieces.ts`, `archivePieces`. One stands on the wall once it has a cut-out, with no price. Its page is `src/pages/archive/[key].astro`: its photos, its drop, and a guest-list button in place of the bag. |
 | Words on the site | `src/content/copy/common.ts`. The brand's name, lines and links: `src/content/site.ts`. |
 | Colours, type, spacing | The tokens at the top of `src/styles/global.css`. The entrance has its own sheet, `src/styles/entrance.css`. |
 | The wall | `src/components/home/Wall.astro`. The number of columns and the size of each piece follow the number of pieces. |

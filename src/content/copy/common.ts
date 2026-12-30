@@ -89,6 +89,13 @@ export const product = {
   alt: (title: string, i: number, n: number) => (n > 1 ? `The ${title}, photo ${i} of ${n}` : `The ${title}`),
 };
 
+/** An archive piece's page (pages/archive/[key].astro): a piece from a past drop, not for sale. */
+export const archive = {
+  note: 'From a past drop. Not in the shop now.',
+  /** Opens the guest list, in place of the bag. */
+  join: 'Get on the guest list',
+};
+
 export const bag = {
   title: 'Your bag',
   close: 'Close the bag',

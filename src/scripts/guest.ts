@@ -15,9 +15,10 @@ const LISTED = 'lo-listed';
 
 export function initGuest() {
   const found = document.querySelector<HTMLDialogElement>('[data-guest]');
-  // the page's own ribbon, never the copy of it on the stand's display in the entrance
-  const ribbon = [...document.querySelectorAll<HTMLElement>('[data-guest-open]')].find((el) => !el.closest('#intro'));
-  if (!found || !ribbon) return;
+  // the ribbon and any other button that opens the card (an archive page's), never the copy of the
+  // ribbon on the stand's display in the entrance
+  const openers = [...document.querySelectorAll<HTMLElement>('[data-guest-open]')].filter((el) => !el.closest('#intro'));
+  if (!found || !openers.length) return;
   const dialog: HTMLDialogElement = found;
   const form = dialog.querySelector('form')!;
   const email = form.querySelector<HTMLInputElement>('input[type="email"]')!;
@@ -25,13 +26,14 @@ export function initGuest() {
   const status = form.querySelector<HTMLElement>('[data-guest-status]')!;
   let sending = false;
 
-  ribbon.addEventListener('click', () => {
+  const open = () => {
     if (dialog.open) return;
     if (!form.classList.contains('is-done')) status.textContent = '';
     dialog.showModal();
     // ready to type on a computer; a phone opens its keyboard only on a tap in the field
     email.focus({ preventScroll: true });
-  });
+  };
+  for (const el of openers) el.addEventListener('click', open);
   dialog.querySelector('[data-guest-later]')!.addEventListener('click', () => dialog.close());
   // a tap outside the card closes it (the dialog itself is only hit around the card)
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
